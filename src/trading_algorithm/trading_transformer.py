@@ -1,0 +1,32 @@
+from src.transformer.transformer_component import TransformerConfig
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class TradingEmbedding(nn.Module):
+    def __init__(self, config: TransformerConfig):
+        super().__init__()
+        self._config = config
+        self.input_embedding = nn.Linear(config.window_size, config.embed_dim)
+        self.position_embeddings = nn.Embedding(config.window_size, config.embed_dim)
+        self.layer_norm = nn.LayerNorm(config.embed_dim, eps=1e-12)
+        self.dropout = nn.Dropout()
+
+    def forward(self, input_ids):
+        # Create position IDs for input sequence
+        seq_length = input_ids.size(1)
+        position_ids = torch.arange(seq_length, dtype=torch.int32, device=self._config.device).unsqueeze(0)
+
+        # Create token and position embeddings
+        input_tensor = input_ids.unsqueeze(-1)
+        print(input_tensor)
+
+        token_embeddings = self.input_embedding(input_ids)
+        position_embeddings = self.position_embeddings(position_ids)
+
+        # Combine token and position embeddings
+        # embeddings = token_embeddings + position_embeddings
+        # embeddings = self.layer_norm(embeddings)
+        # embeddings = self.dropout(embeddings)
+        # return embeddings
