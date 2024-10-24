@@ -41,11 +41,10 @@ def main():
                                hidden_dropout_prob=0.1, window_size=window_size,
                                masking=False, device=device)
 
-    trading_transformer = TradingEmbedding(config)
 
-    # trading_transformer = TradingTransformer(config)
+    trading_transformer = TradingTransformer(config)
     transformer_model = trading_transformer.to(device)
-    # optimizer: Optimizer = torch.optim.AdamW(transformer_model.parameters(), lr=0.0004, weight_decay=0.1)
+    optimizer: Optimizer = torch.optim.AdamW(transformer_model.parameters(), lr=0.0004, weight_decay=0.1)
 
     for epoch in range(num_epochs):
         transformer_model.train()

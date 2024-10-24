@@ -21,15 +21,11 @@ class TradingEmbedding(nn.Module):
         input_tensor = input_ids.unsqueeze(-1)
 
         token_embeddings = self.input_embedding(input_tensor)
-        position_embeddings = self.position_embeddings(position_ids)
+        # position_embeddings = self.position_embeddings(position_ids)
 
-        print('Token embedding', token_embeddings.shape)
-        print('Position Embeddings', position_embeddings.shape)
-
-
-        # # # Combine token and position embeddings
-        embeddings = token_embeddings + position_embeddings
-        embeddings = self.layer_norm(embeddings)
+        # Combine token and position embeddings
+        # embeddings = token_embeddings + position_embeddings
+        embeddings = self.layer_norm(token_embeddings)
         embeddings = self.dropout(embeddings)
 
         return embeddings
@@ -50,8 +46,10 @@ class TradingTransformer(nn.Module):
 
         x = self.final_norm(x)
 
-        x_pooled = x.mean(dim=1)  # Shape becomes (2, 768)
-
+        x_pooled = x.mean(dim=2)  # Shape becomes (B, V, N)
+        #
         x = self.output_layer(x_pooled)
+
+        print(x)
 
         return x
