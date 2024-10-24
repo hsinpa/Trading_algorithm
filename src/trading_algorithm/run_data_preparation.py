@@ -1,16 +1,28 @@
 import yfinance as yf
 import numpy as np
 
-from src.trading_algorithm.trading_dataset import TradeDataSet
+from src.trading_algorithm.trading_dataset import TradeDataSet, get_data_loader
 
 # Define the stock symbol and time period
 stock_symbols = ['AAPL']
-start_date = '2024-01-01'
-end_date = '2024-01-10'
+
+input_dates_size = 100
+output_dates_size = 5
+batch = 8
 
 # Fetch historical stock price data using yfinance
-stock_data = yf.download(' '.join(stock_symbols), start=start_date, end=end_date)
+train_data = yf.download(' '.join(stock_symbols), start='2020-01-01', end='2024-01-30')
+validate_data = yf.download(' '.join(stock_symbols), start='2008-01-01', end='2008-04-30')
+
+train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
+validate_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch)
+
+for input_batch, target_batch in train_data_loader:
+    print('Input Batch', input_batch.shape)
+    print('Target Batch', target_batch.shape)
+
 # stock_data = stock_data[['Open', 'High', 'Low', 'Close', 'Volume']]
 
-dataset = TradeDataSet(stock_data, input_dates_size=2, output_dates_size=2)
+
 # print(stock_data[['Open', 'High', 'Low', 'Close', 'Volume']].values)
+

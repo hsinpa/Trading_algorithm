@@ -1,0 +1,36 @@
+import torch
+from torch import nn
+from torch.optim import Optimizer
+import numpy as np
+from torch.utils.data import DataLoader
+
+def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: torch.Tensor, device: torch.device):
+    input_batch, target_batch = input_batch.to(device=device), target_batch.to(device=device)
+
+    logits = model(input_batch)
+
+    mse_loss = nn.MSELoss()
+
+    return mse_loss(logits, target_batch)
+
+def calc_loss_loader(model: nn.Module, data_loader: DataLoader, device: torch.device):
+    total_loss = 0.
+
+    num_batches = len(data_loader)
+
+    for i, (input_batch, target_batch) in enumerate(data_loader):
+        loss = calc_loss_batch(model, input_batch, target_batch, device)
+        total_loss += loss.item()
+
+    return total_loss / num_batches
+
+
+def evaluate_model(model: nn.Module, val_loader: DataLoader, device: torch.device):
+    model.eval()
+
+    # Use the whole data loader as evaluation step
+    with torch.no_grad():
+        val_loss = calc_loss_loader(model, val_loader, device)
+
+    model.train()
+    return val_loss

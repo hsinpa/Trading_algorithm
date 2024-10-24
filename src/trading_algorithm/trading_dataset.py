@@ -3,7 +3,7 @@ from itertools import accumulate
 import numpy
 import torch
 from pandas import DataFrame
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, DataLoader
 
 
 class TradeDataSet(Dataset):
@@ -27,21 +27,25 @@ class TradeDataSet(Dataset):
 
             for x in range(0, len(input_chunk), 1):
                 x_chunk = [input_chunk[x][i:i + stripe] for i in range(0, len(input_chunk[x]), stripe)]
-                accumulate_input_chunk.append(x_chunk)
+                accumulate_input_chunk.extend(x_chunk)
 
             for y in range(0, len(target_chunk), 1):
                 y_chunk = [target_chunk[y][i + close_data_index] for i in range(0, len(target_chunk[y]), stripe)]
-                accumulate_output_chunk.append(y_chunk)
+                accumulate_output_chunk.extend(y_chunk)
 
-            # print(input_chunk.shape, target_chunk.shape)
-            # print(accumulate_input_chunk)
-            # print(accumulate_output_chunk)
+            self._input_ids.append(torch.tensor(numpy.asarray(accumulate_input_chunk).flatten(), dtype=torch.float32 ) )
+            self._target_ids.append(torch.tensor(numpy.asarray(accumulate_output_chunk).flatten(), dtype=torch.float32))
 
-            self._input_ids.append(torch.tensor(numpy.asarray(accumulate_input_chunk)))
-            self._target_ids.append(torch.tensor(numpy.asarray(accumulate_output_chunk)))
 
     def __len__(self):
         return len(self._input_ids)
 
     def __getitem__(self, idx):
         return self._input_ids[idx], self._target_ids[idx]
+
+
+def get_data_loader(data: DataFrame, input_dates_size: int, output_dates_size: int, batch_size: int,
+                    shuffle: bool= True, drop_last: bool = False) -> DataLoader:
+    stock_dataset = TradeDataSet(data, input_dates_size, output_dates_size)
+
+    return DataLoader(stock_dataset, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last)

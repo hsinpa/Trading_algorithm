@@ -10,23 +10,24 @@ from src.transformer.attention_component import MultiHeadAttention
 class TransformerConfig:
     embed_dim: int
     window_size: int
+    output_dim: int
 
     attention_head_size: int
     attention_layer_size: int
     hidden_dropout_prob: float
 
-    inference_mode: bool
+    masking: bool
     device: torch.device
 
 
-class TransformerModel(nn.Module):
+class TransformerLayer(nn.Module):
     def __init__(self, config: TransformerConfig):
         super().__init__()
         self.layer_norm_1 = nn.LayerNorm(config.embed_dim)
         self.layer_norm_2 = nn.LayerNorm(config.embed_dim)
 
         self.attention = MultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
-                                            num_heads=config.attention_head_size, mask=config.inference_mode)
+                                            num_heads=config.attention_head_size, mask=config.masking)
 
         self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4,
                                         hidden_dropout_prob=config.hidden_dropout_prob)
@@ -64,7 +65,7 @@ class TransformerBlock(nn.Module):
         self.layer_norm_2 = nn.LayerNorm(config.embed_dim)
 
         self.attention = MultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
-                                            num_heads=config.attention_head_size, mask=config.inference_mode)
+                                            num_heads=config.attention_head_size, mask=config.masking)
 
         self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4,
                                         hidden_dropout_prob=config.hidden_dropout_prob)
