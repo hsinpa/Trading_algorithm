@@ -1,7 +1,6 @@
 from src.transformer.transformer_component import TransformerConfig, TransformerLayer
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 
 class TradingEmbedding(nn.Module):
@@ -15,7 +14,7 @@ class TradingEmbedding(nn.Module):
 
     def forward(self, input_ids):
         # Create position IDs for input sequence
-        seq_length = input_ids.size(1)
+        seq_length = input_ids.size(2)
 
         position_ids = torch.arange(seq_length, dtype=torch.int32, device=self._config.device).unsqueeze(0)
         # Create token and position embeddings
@@ -23,6 +22,9 @@ class TradingEmbedding(nn.Module):
 
         token_embeddings = self.input_embedding(input_tensor)
         position_embeddings = self.position_embeddings(position_ids)
+
+        print('Token embedding', token_embeddings.shape)
+        print('Position Embeddings', position_embeddings.shape)
 
 
         # # # Combine token and position embeddings

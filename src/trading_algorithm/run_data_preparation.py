@@ -6,20 +6,21 @@ from src.trading_algorithm.trading_dataset import TradeDataSet, get_data_loader
 # Define the stock symbol and time period
 stock_symbols = ['AAPL']
 
-input_dates_size = 100
-output_dates_size = 5
-batch = 8
+input_dates_size = 4
+output_dates_size = 2
+batch = 1
 
 # Fetch historical stock price data using yfinance
-train_data = yf.download(' '.join(stock_symbols), start='2020-01-01', end='2024-01-30')
+train_data = yf.download(' '.join(stock_symbols), start='2020-01-01', end='2020-01-14')
 validate_data = yf.download(' '.join(stock_symbols), start='2008-01-01', end='2008-04-30')
 
-train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
-validate_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch)
+data_set = TradeDataSet(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size)
+# train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
+# validate_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch)
 
-for input_batch, target_batch in train_data_loader:
-    print('Input Batch', input_batch.shape)
-    print('Target Batch', target_batch.shape)
+# for input_batch, target_batch in train_data_loader:
+#     print('Input Batch', input_batch.shape)
+#     print('Target Batch', target_batch.shape)
 
 # stock_data = stock_data[['Open', 'High', 'Low', 'Close', 'Volume']]
 
