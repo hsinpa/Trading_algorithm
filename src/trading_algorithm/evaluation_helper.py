@@ -1,7 +1,5 @@
 import torch
 from torch import nn
-from torch.optim import Optimizer
-import numpy as np
 from torch.utils.data import DataLoader
 
 def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: torch.Tensor, device: torch.device):

@@ -10,15 +10,13 @@ def get_separate_chunk(chunks: numpy.array, container: numpy.array, index: int):
     container[1][index] = chunks[1] # High
     container[2][index] = chunks[2] # Low
     container[3][index] = chunks[3] # Close
-    # container[4][index] = chunks[4] # Volume
+    container[4][index] = chunks[4] # Volume
 
 class TradeDataSet(Dataset):
     def __init__(self, data: DataFrame, input_dates_size: int, output_dates_size: int):
         self._input_ids = []
         self._target_ids = []
 
-        full_data_array = data[['Open', 'High', 'Low', 'Close']].values
-        stripe = 5
         full_data_array = data[['Open', 'High', 'Low', 'Close', 'Volume']].values
 
         stripe = 5 # 'Open', 'High', 'Low', 'Close', 'Volume'
@@ -41,8 +39,8 @@ class TradeDataSet(Dataset):
                 y_chunk = numpy.asarray([target_chunk[y][i:i + stripe] for i in range(0, len(target_chunk[y]), stripe)]).flatten()
                 get_separate_chunk(y_chunk, accumulate_output_chunk, y)
 
-            self._input_ids.append(torch.tensor(accumulate_input_chunk, dtype=torch.float32 ) )
-            self._target_ids.append(torch.tensor(accumulate_output_chunk, dtype=torch.float32))
+            self._input_ids.append(torch.tanh(torch.tensor(accumulate_input_chunk, dtype=torch.float32)))
+            self._target_ids.append(torch.tanh(torch.tensor(accumulate_output_chunk, dtype=torch.float32)))
 
 
     def __len__(self):
