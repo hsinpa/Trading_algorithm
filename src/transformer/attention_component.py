@@ -39,6 +39,7 @@ class AttentionHead(nn.Module):
     def __init__(self, window_size: int, embed_dim: int, head_dim: int, mask: bool = False):
         super().__init__()
         self.is_masking = mask
+        self.head_dim = head_dim
         self.q = nn.Linear(embed_dim, head_dim)
         self.k = nn.Linear(embed_dim, head_dim)
         self.v = nn.Linear(embed_dim, head_dim)
@@ -47,6 +48,9 @@ class AttentionHead(nn.Module):
         self.register_buffer("mask", attention_mask)
 
     def forward(self, hidden_state):
+        B, L, _ = hidden_state.shape
+        _, S, _ = hidden_state.shape
+
         attn_outputs = scaled_dot_product_attention(self.q(hidden_state), self.k(hidden_state), self.v(hidden_state))
 
         return attn_outputs

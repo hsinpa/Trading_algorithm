@@ -19,10 +19,13 @@ class TradeDataSet(Dataset):
 
         full_data_array = data[['Open', 'High', 'Low', 'Close']].values
         stripe = 5
+        full_data_array = data[['Open', 'High', 'Low', 'Close', 'Volume']].values
+
+        stripe = 5 # 'Open', 'High', 'Low', 'Close', 'Volume'
 
         for i in range(0, len(full_data_array), 1):
             input_chunk = full_data_array[i:i + input_dates_size]
-            target_chunk = full_data_array[i + input_dates_size + 1: i + input_dates_size + 1 + output_dates_size]
+            target_chunk = full_data_array[i + input_dates_size: i + input_dates_size + output_dates_size]
 
             if len(target_chunk) < output_dates_size:
                 break
@@ -33,7 +36,6 @@ class TradeDataSet(Dataset):
             for x in range(0, len(input_chunk), 1):
                 x_chunk = numpy.asarray([input_chunk[x][i:i + stripe] for i in range(0, len(input_chunk[x]), stripe)]).flatten()
                 get_separate_chunk(x_chunk, accumulate_input_chunk, x)
-
 
             for y in range(0, len(target_chunk), 1):
                 y_chunk = numpy.asarray([target_chunk[y][i:i + stripe] for i in range(0, len(target_chunk[y]), stripe)]).flatten()

@@ -6,12 +6,12 @@ from src.trading_algorithm.trading_dataset import TradeDataSet, get_data_loader
 # Define the stock symbol and time period
 stock_symbols = ['AAPL']
 
-input_dates_size = 4
-output_dates_size = 2
+input_dates_size = 2
+output_dates_size = 1
 batch = 1
 
 # Fetch historical stock price data using yfinance
-train_data = yf.download(' '.join(stock_symbols), start='2020-01-01', end='2020-01-14')
+train_data = yf.download(' '.join(stock_symbols), start='2020-01-01', end='2020-01-07')
 validate_data = yf.download(' '.join(stock_symbols), start='2008-01-01', end='2008-04-30')
 
 data_set = TradeDataSet(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size)
