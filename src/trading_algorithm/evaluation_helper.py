@@ -9,6 +9,9 @@ def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: t
 
     logits = model(input_batch)
 
+    # print('Logits', logits)
+    # print('Target Values', target_batch)
+
     mse_loss = nn.MSELoss()
 
     return mse_loss(logits, target_batch)

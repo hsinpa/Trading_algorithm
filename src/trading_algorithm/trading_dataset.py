@@ -10,16 +10,15 @@ def get_separate_chunk(chunks: numpy.array, container: numpy.array, index: int):
     container[1][index] = chunks[1] # High
     container[2][index] = chunks[2] # Low
     container[3][index] = chunks[3] # Close
-    container[4][index] = chunks[4] # Volume
+    # container[4][index] = chunks[4] # Volume
 
 class TradeDataSet(Dataset):
     def __init__(self, data: DataFrame, input_dates_size: int, output_dates_size: int):
         self._input_ids = []
         self._target_ids = []
 
-        full_data_array = data[['Open', 'High', 'Low', 'Close', 'Volume']].values
+        full_data_array = data[['Open', 'High', 'Low', 'Close']].values
         stripe = 5
-        close_data_index = 3
 
         for i in range(0, len(full_data_array), 1):
             input_chunk = full_data_array[i:i + input_dates_size]

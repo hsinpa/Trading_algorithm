@@ -8,15 +8,15 @@ import torch.nn.functional as F
 def scaled_dot_product_attention(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor,
                                  mask: torch.Tensor = None):
     dim_k = key.size(-1)
-
-    scores = torch.matmul(query, key.transpose(-2, -1)) / sqrt(dim_k)
+    scores = torch.bmm(query, key.transpose(2, 1)) / sqrt(dim_k)
 
     if mask is not None:
         scores = scores.masked_fill(mask == 0, float("-inf"))
 
     weights = F.softmax(scores, dim=-1)
 
-    attn_outputs = torch.matmul(weights, value)
+    attn_outputs = torch.bmm(weights, value)
+
     return attn_outputs
 
 
