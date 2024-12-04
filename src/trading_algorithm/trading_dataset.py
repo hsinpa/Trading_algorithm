@@ -39,8 +39,8 @@ class TradeDataSet(Dataset):
                 y_chunk = numpy.asarray([target_chunk[y][i:i + stripe] for i in range(0, len(target_chunk[y]), stripe)]).flatten()
                 get_separate_chunk(y_chunk, accumulate_output_chunk, y)
 
-            self._input_ids.append(torch.tanh(torch.tensor(accumulate_input_chunk, dtype=torch.float32)))
-            self._target_ids.append(torch.tanh(torch.tensor(accumulate_output_chunk, dtype=torch.float32)))
+            self._input_ids.append(torch.tensor(accumulate_input_chunk, dtype=torch.float32))
+            self._target_ids.append(torch.tensor(accumulate_output_chunk, dtype=torch.float32))
 
 
     def __len__(self):

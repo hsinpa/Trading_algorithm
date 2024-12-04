@@ -1,11 +1,8 @@
 import torch
-from sympy.codegen.ast import float32
-from torch import nn
 from torch.optim import Optimizer
 import yfinance as yf
-import numpy as np
 
-from src.trading_algorithm.evaluation_helper import evaluate_model, calc_loss_batch
+from src.trading_algorithm.evaluation_helper import evaluate_model, calc_loss_batch, z_normalization
 from src.trading_algorithm.trading_dataset import TradeDataSet, get_data_loader
 from src.trading_algorithm.trading_transformer import TradingEmbedding, TradingTransformer
 from src.transformer.transformer_component import TransformerConfig
@@ -14,7 +11,7 @@ def prepare_dataset(input_dates_size, output_dates_size, batch):
     stock_symbols = ['AAPL']
 
     # Fetch historical stock price data using yfinance
-    train_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='2024-01-30')
+    train_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='2022-01-30')
     validate_data = yf.download(' '.join(stock_symbols), start='2007-01-1', end='2010-12-30')
 
     train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size,
@@ -37,7 +34,7 @@ def main():
 
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
-    config = TransformerConfig(embed_dim=2048, output_dim=output_dates_size,
+    config = TransformerConfig(embed_dim=1024, output_dim=output_dates_size,
                                attention_head_size=8, attention_layer_size=12,
                                hidden_dropout_prob=0.1, window_size=window_size,
                                masking=False, device=device)
@@ -50,7 +47,6 @@ def main():
         transformer_model.train()
 
         for i, (input_batch, target_batch) in enumerate(train_data_loader):
-            # input_batch, target_batch = input_batch.to(device=device), target_batch.to(device=device)
             optimizer.zero_grad()
 
             loss = calc_loss_batch(transformer_model, input_batch, target_batch, device)
