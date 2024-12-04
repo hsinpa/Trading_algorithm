@@ -30,7 +30,7 @@ def main():
     output_dates_size = 5
     window_size = input_dates_size
     batch = 32
-    num_epochs = 2
+    num_epochs = 4
 
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 

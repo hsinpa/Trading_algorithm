@@ -10,7 +10,7 @@ stock_symbols = ['AAPL']
 
 input_dates_size = 4
 output_dates_size = 1
-batch = 1
+batch = 2
 
 # Fetch historical stock price data using yfinance
 train_data = yf.download(' '.join(stock_symbols), start='2020-01-01', end='2020-01-15')
