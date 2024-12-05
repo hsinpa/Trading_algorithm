@@ -1,16 +1,47 @@
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
+import torch.nn.functional as F
+
+def trading_loss(logits: torch.Tensor, target: torch.Tensor):
+    mse_outputs = logits[:, :4, :]  # First 4 sequences
+    abs_outputs = logits[:, 4:, :]  # Last sequence
+
+    mse_targets = target[:, :4, :]  # First 4 sequences of target
+    abs_targets = target[:, 4:, :]  # Last sequence of target
+
+    trading_volume_weight = 10000000
+    trading_price_weight = 1000
+
+    # Compute Mean Squared Error for the first 4 sequences
+    mse_loss = F.mse_loss(mse_outputs / trading_price_weight , mse_targets / trading_price_weight)
+
+    # Compute Absolute Difference for the last sequence
+    abs_loss = torch.mean(torch.abs(abs_outputs - abs_targets) / trading_volume_weight)
+
+    total_loss = mse_loss + abs_loss
+
+    return total_loss
 
 def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: torch.Tensor, device: torch.device):
-    input_normalize_batch, target_normalize_batch = input_batch.to(device=device), target_batch.to(device=device)
+    input_normalize_batch, input_mean, input_std = z_normalization(input_batch)
+
+    input_normalize_batch, target_normalize_batch = input_normalize_batch.to(device=device), target_batch.to(device=device)
+    mean, std = input_mean.to(device=device), input_std.to(device=device)
+
+    # input_normalize_batch, target_normalize_batch = input_batch.to(device=device), target_batch.to(device=device)
+
+
     logits = model(input_normalize_batch)
+    revert_logits = revert_z_normalization(logits, mean, std)
     # print('Logits', logits)
     # print('Target Values', target_normalize_batch)
 
-    mse_loss = nn.MSELoss()
+    # print("Mean", input_mean, "STD", input_std)
+    # print("revert_logits", revert_logits)
+    # print("target_normalize_batch", target_normalize_batch)
 
-    return mse_loss(logits, target_normalize_batch)
+    return trading_loss(revert_logits, target_normalize_batch)
 
 def calc_loss_loader(model: nn.Module, data_loader: DataLoader, device: torch.device):
     total_loss = 0.

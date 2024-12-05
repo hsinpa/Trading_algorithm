@@ -24,31 +24,52 @@ class TradeDataSet(Dataset):
         stripe = 5 # 'Open', 'High', 'Low', 'Close', 'Volume'
 
         # Z Normalization on vertical axis
-        self._normalized_mean = numpy.mean(full_data_array, axis=0)
-        self._normalized_std = numpy.std(full_data_array, axis=0)
-        x_normalized = (full_data_array - self._normalized_mean) / (self._normalized_std + 1e-5)  # Adding a small epsilon for numerical stability
+        # self._normalized_mean = numpy.mean(full_data_array, axis=0)
+        # self._normalized_std = numpy.std(full_data_array, axis=0)
+        # x_normalized = (full_data_array - self._normalized_mean) / (self._normalized_std + 1e-5)  # Adding a small epsilon for numerical stability
 
-        for i in range(0, len(x_normalized), 1):
-            input_chunk = x_normalized[i:i + input_dates_size]
-            target_chunk = x_normalized[i + input_dates_size: i + input_dates_size + output_dates_size]
+        for i in range(0, len(full_data_array), 1):
+            input_chunk = full_data_array[i:i + input_dates_size]
+            target_chunk = full_data_array[i + input_dates_size: i + input_dates_size + output_dates_size]
 
             if len(target_chunk) < output_dates_size:
                 break
 
-            accumulate_input_chunk = numpy.empty([input_chunk.shape[1], input_dates_size])
-            accumulate_output_chunk = numpy.empty([input_chunk.shape[1], output_dates_size])
 
+            num_splits = input_chunk.shape[1] // stripe
+            split_points = [stripe * i for i in range(1, num_splits)]  # [5, 10]
+            tensors = numpy.split(input_chunk, split_points, axis=1)
+
+            # Check the shapes of the resulting tensors
+            for i, t in enumerate(tensors):
+                print(f"Shape of tensor {i + 1}: {t.shape}")
+
+            # accumulate_input_chunk = numpy.empty([input_chunk.shape[1], input_dates_size])
+            # accumulate_output_chunk = numpy.empty([input_chunk.shape[1], output_dates_size])
+            #
             for x in range(0, len(input_chunk), 1):
+
                 x_chunk = numpy.asarray([input_chunk[x][i:i + stripe] for i in range(0, len(input_chunk[x]), stripe)]).flatten()
-                get_separate_chunk(x_chunk, accumulate_input_chunk, x)
+            #     get_separate_chunk(x_chunk, accumulate_input_chunk, x)
+            #
+            # for y in range(0, len(target_chunk), 1):
+            #     y_chunk = numpy.asarray([target_chunk[y][i:i + stripe] for i in range(0, len(target_chunk[y]), stripe)]).flatten()
+            #     get_separate_chunk(y_chunk, accumulate_output_chunk, y)
+            #
+            # self._input_ids.append(torch.tensor(accumulate_input_chunk, dtype=torch.float32))
+            # self._target_ids.append(torch.tensor(accumulate_output_chunk, dtype=torch.float32))
 
-            for y in range(0, len(target_chunk), 1):
-                y_chunk = numpy.asarray([target_chunk[y][i:i + stripe] for i in range(0, len(target_chunk[y]), stripe)]).flatten()
-                get_separate_chunk(y_chunk, accumulate_output_chunk, y)
+    def _get_single_chunk(self, input_chunk: numpy.ndarray, target_chunk: numpy.ndarray, stripe: int):
+        input_split_points = [stripe * i for i in range(1, input_chunk.shape[1] // stripe)]  # [5, 10]
+        input_split_chunk = numpy.split(input_chunk, input_split_points, axis=1)
 
-            self._input_ids.append(torch.tensor(accumulate_input_chunk, dtype=torch.float32))
-            self._target_ids.append(torch.tensor(accumulate_output_chunk, dtype=torch.float32))
+        target_split_points = [stripe * i for i in range(1, input_chunk.shape[1] // stripe)]  # [5, 10]
+        target_split_chunk = numpy.split(target_chunk, target_split_points, axis=1)
 
+        # accumulate_input_chunk = numpy.empty([input_chunk.shape[1], input_dates_size])
+        # for i, t in enumerate(input_split_chunk):
+        #
+        #     print(f"Shape of tensor {i + 1}: {t.shape}")
 
     def __len__(self):
         return len(self._input_ids)

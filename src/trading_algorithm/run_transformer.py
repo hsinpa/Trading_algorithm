@@ -8,11 +8,11 @@ from src.trading_algorithm.trading_transformer import TradingEmbedding, TradingT
 from src.transformer.transformer_component import TransformerConfig
 
 def prepare_dataset(input_dates_size, output_dates_size, batch):
-    stock_symbols = ['AAPL']
+    stock_symbols = ['AAPL', 'TSLA', 'MSFT']
 
     # Fetch historical stock price data using yfinance
-    train_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='2022-01-30')
-    validate_data = yf.download(' '.join(stock_symbols), start='2007-01-1', end='2010-12-30')
+    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2024-01-30')
+    validate_data = yf.download(' '.join(stock_symbols), start='2011-1', end='2012-12-30')
 
     train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size,
                                         output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
@@ -30,7 +30,7 @@ def main():
     output_dates_size = 5
     window_size = input_dates_size
     batch = 32
-    num_epochs = 4
+    num_epochs = 5
 
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
