@@ -3,10 +3,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: torch.Tensor, device: torch.device):
-    input_normalize_batch, input_mean, input_std = z_normalization(input_batch)
-    target_normalize_batch, t_input_mean, t_input_std = z_normalization(target_batch)
-
-    input_normalize_batch, target_normalize_batch = input_normalize_batch.to(device=device), target_normalize_batch.to(device=device)
+    input_normalize_batch, target_normalize_batch = input_batch.to(device=device), target_batch.to(device=device)
     logits = model(input_normalize_batch)
     # print('Logits', logits)
     # print('Target Values', target_normalize_batch)

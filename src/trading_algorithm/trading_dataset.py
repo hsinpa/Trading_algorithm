@@ -5,6 +5,9 @@ import torch
 from pandas import DataFrame
 from torch.utils.data import Dataset, DataLoader
 
+from src.trading_algorithm.evaluation_helper import z_normalization
+
+
 def get_separate_chunk(chunks: numpy.array, container: numpy.array, index: int):
     container[0][index] = chunks[0] # Open
     container[1][index] = chunks[1] # High
@@ -18,12 +21,16 @@ class TradeDataSet(Dataset):
         self._target_ids = []
 
         full_data_array = data[['Open', 'High', 'Low', 'Close', 'Volume']].values
-
         stripe = 5 # 'Open', 'High', 'Low', 'Close', 'Volume'
 
-        for i in range(0, len(full_data_array), 1):
-            input_chunk = full_data_array[i:i + input_dates_size]
-            target_chunk = full_data_array[i + input_dates_size: i + input_dates_size + output_dates_size]
+        # Z Normalization on vertical axis
+        self._normalized_mean = numpy.mean(full_data_array, axis=0)
+        self._normalized_std = numpy.std(full_data_array, axis=0)
+        x_normalized = (full_data_array - self._normalized_mean) / (self._normalized_std + 1e-5)  # Adding a small epsilon for numerical stability
+
+        for i in range(0, len(x_normalized), 1):
+            input_chunk = x_normalized[i:i + input_dates_size]
+            target_chunk = x_normalized[i + input_dates_size: i + input_dates_size + output_dates_size]
 
             if len(target_chunk) < output_dates_size:
                 break
