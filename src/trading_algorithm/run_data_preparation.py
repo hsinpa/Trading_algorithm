@@ -20,7 +20,7 @@ validate_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='20
 full_data_array = train_data[['Open', 'High', 'Low', 'Close', 'Volume']].values
 
 data_set = TradeDataSet(train_data, stock_size=len(stock_symbols),  input_dates_size=input_dates_size, output_dates_size=output_dates_size)
-# train_data_loader = get_data_loader(train_data, stock_size=len(stock_symbols), input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
+train_data_loader = get_data_loader(train_data, stock_size=len(stock_symbols), input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
 # validate_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, output_dates_size=output_dates_size, batch_size=batch)
 #
 # for input_batch, target_batch in train_data_loader:
