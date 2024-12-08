@@ -3,6 +3,9 @@ from torch import nn
 from torch.utils.data import DataLoader
 import torch.nn.functional as F
 
+from src.trading_algorithm.loss_function import time_series_loss
+
+
 def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     mse_outputs = logits[:, :4, :]  # First 4 sequences
     abs_outputs = logits[:, 4:, :]  # Last sequence
@@ -40,6 +43,7 @@ def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: t
     # print("Mean", input_mean, "STD", input_std)
     # print("revert_logits", revert_logits)
     # print("target_normalize_batch", target_normalize_batch)
+    time_series_loss(revert_logits, target_normalize_batch, 5)
 
     return trading_loss(revert_logits, target_normalize_batch)
 
