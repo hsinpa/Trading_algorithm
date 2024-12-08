@@ -8,15 +8,16 @@ from src.trading_algorithm.trading_transformer import TradingEmbedding, TradingT
 from src.transformer.transformer_component import TransformerConfig
 
 def prepare_dataset(input_dates_size, output_dates_size, batch):
+    # stock_symbols = ['AAPL']
     stock_symbols = ['AAPL', 'TSLA', 'MSFT']
 
     # Fetch historical stock price data using yfinance
-    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2024-01-30')
+    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2023-01-30')
     validate_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='2012-12-30')
 
-    train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, stock_size=len(stock_symbols),
+    train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, stocks=stock_symbols,
                                         output_dates_size=output_dates_size, batch_size=batch, drop_last=True)
-    validate_data_loader = get_data_loader(validate_data, stock_size=len(stock_symbols), input_dates_size=input_dates_size,
+    validate_data_loader = get_data_loader(validate_data, stocks=stock_symbols, input_dates_size=input_dates_size,
                                            output_dates_size=output_dates_size, batch_size=batch)
 
     return train_data_loader, validate_data_loader
@@ -30,7 +31,7 @@ def main():
     output_dates_size = 5
     window_size = input_dates_size
     batch = 32
-    num_epochs = 5
+    num_epochs = 4
 
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 

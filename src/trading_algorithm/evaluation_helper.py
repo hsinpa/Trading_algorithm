@@ -13,37 +13,34 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     mse_targets = target[:, :4, :]  # First 4 sequences of target
     abs_targets = target[:, 4:, :]  # Last sequence of target
 
-    trading_volume_weight = 100000000
-    trading_price_weight = 100
+    trading_volume_weight = 0.1
+    trading_volume_unit = 100000000
+    trading_price_unit = 100
 
     # Compute Mean Squared Error for the first 4 sequences
-    mse_loss = F.mse_loss(mse_outputs / trading_price_weight , mse_targets / trading_price_weight)
+    mse_loss = F.mse_loss(mse_outputs / trading_price_unit , mse_targets / trading_price_unit)
 
     # Compute Absolute Difference for the last sequence
-    abs_loss = torch.mean(torch.abs(abs_outputs - abs_targets) / trading_volume_weight)
+    abs_loss = torch.mean( (torch.abs(abs_outputs - abs_targets) / trading_volume_unit) * trading_volume_weight)
 
     total_loss = mse_loss + abs_loss
 
     return total_loss
 
 def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: torch.Tensor, device: torch.device):
-    input_normalize_batch, input_mean, input_std = z_normalization(input_batch)
+    # The last row is extra information, extract before normalization
+    last_row = input_batch[:, -1, :].to(device=device) # Stock ID
+    input_remaining_batch = input_batch[:, :-1, :]
+    target_remaining_batch = target_batch[:, :-1, :]
 
-    input_normalize_batch, target_normalize_batch = input_normalize_batch.to(device=device), target_batch.to(device=device)
+    input_normalize_batch, input_mean, input_std = z_normalization(input_remaining_batch)
+
+    input_normalize_batch, target_normalize_batch = input_normalize_batch.to(device=device), target_remaining_batch.to(device=device)
     mean, std = input_mean.to(device=device), input_std.to(device=device)
+    modified_tensor = torch.cat((input_normalize_batch, last_row.unsqueeze(1)), dim=1)
 
-    # input_normalize_batch, target_normalize_batch = input_batch.to(device=device), target_batch.to(device=device)
-
-
-    logits = model(input_normalize_batch)
+    logits = model(modified_tensor)
     revert_logits = revert_z_normalization(logits, mean, std)
-    # print('Logits', logits)
-    # print('Target Values', target_normalize_batch)
-
-    # print("Mean", input_mean, "STD", input_std)
-    # print("revert_logits", revert_logits)
-    # print("target_normalize_batch", target_normalize_batch)
-    time_series_loss(revert_logits, target_normalize_batch, 5)
 
     return trading_loss(revert_logits, target_normalize_batch)
 

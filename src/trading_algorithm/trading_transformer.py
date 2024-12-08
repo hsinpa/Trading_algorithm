@@ -8,13 +8,21 @@ class TradingEmbedding(nn.Module):
         super().__init__()
         self._config = config
         self.input_embedding = nn.Linear(config.window_size, config.embed_dim)
+        self.extra_embedding = nn.Linear(config.window_size, config.embed_dim)
+
         # self.layer_norm = nn.LayerNorm(config.embed_dim, eps=1e-12)
         self.dropout = nn.Dropout(p=0.1)
 
     def forward(self, input_ids):
         # Create position IDs for input sequence
+        logits = input_ids[:, :-1, :]
+        extra_row = input_ids[:, -1, :]  # Extra label row
 
-        token_embeddings = self.input_embedding(input_ids)
+        label_embeddings=  self.extra_embedding(extra_row)
+        label_embeddings = label_embeddings.unsqueeze(1)  # Shape: [B, 1, E]
+
+        logits_embedding = self.input_embedding(logits)
+        token_embeddings = label_embeddings + logits_embedding
 
         # embeddings = self.layer_norm(token_embeddings)
         embeddings = self.dropout(token_embeddings)
