@@ -2,9 +2,10 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-def penalty_1(predict_tensor: torch.Tensor, target_tensor: torch.Tensor, max_predict_date: int):
+def penalty_1(predict_tensor: torch.Tensor, target_tensor: torch.Tensor):
     eps = 1e-5
 
+    max_predict_date = len(target_tensor[0][0])
     target_last_close = target_tensor[:, 3:4 , max_predict_date - 1] # Close price Last date
     target_first_open = target_tensor[:, :1 , 0] # Open Price First date
 
@@ -26,9 +27,9 @@ def penalty_2(predict_tensor: torch.Tensor, target_tensor: torch.Tensor):
     first_date_p_lowest_price = predict_tensor[:, :1, 0]
     first_date_t_lowest_price = target_tensor[:, :1, 0]
 
-    abs_loss = torch.pow ((min_target_price / first_date_t_lowest_price) - (min_predict_price / first_date_p_lowest_price), 2)
+    abs_loss = ((min_target_price / first_date_t_lowest_price) - (min_predict_price / first_date_p_lowest_price))
 
-    return torch.mean(100 * abs_loss)
+    return torch.mean(torch.pow(abs_loss, 2))
 
 def penalty_3(predict_tensor: torch.Tensor, target_tensor: torch.Tensor):
     max_predict_price = torch.max(predict_tensor[:, 1:2 ,:])
@@ -37,9 +38,9 @@ def penalty_3(predict_tensor: torch.Tensor, target_tensor: torch.Tensor):
     first_date_p_lowest_price = predict_tensor[:, :1, 0]
     first_date_t_lowest_price = target_tensor[:, :1, 0]
 
-    abs_loss = torch.pow ((max_target_price / first_date_t_lowest_price) - (max_predict_price / first_date_p_lowest_price), 2)
+    abs_loss = ((max_target_price / first_date_t_lowest_price) - (max_predict_price / first_date_p_lowest_price))
 
-    return torch.mean(100 * abs_loss)
+    return torch.mean(torch.pow(abs_loss, 2))
 
 
 def penalty_4(predict_tensor: torch.Tensor):
@@ -54,14 +55,16 @@ def penalty_4(predict_tensor: torch.Tensor):
 
     return torch.mean(relu_loss_sum)
 
-def time_series_loss(predict_tensor: torch.Tensor, target: torch.Tensor, max_predict_date: int):
-    penalty_1_loss =  penalty_1(predict_tensor, target, max_predict_date)
-    penalty_2_loss = penalty_2(predict_tensor, target)
-    penalty_3_loss = penalty_3(predict_tensor, target)
+def time_series_loss(predict_tensor: torch.Tensor, target: torch.Tensor):
+    min_max_weight = 1000000
+    penalty_1_loss =  penalty_1(predict_tensor, target)
+    penalty_2_loss = penalty_2(predict_tensor, target) / min_max_weight
+    penalty_3_loss = penalty_3(predict_tensor, target) / min_max_weight
     penalty_4_loss = penalty_4(predict_tensor)
 
-    print('penalty_1_loss', penalty_1_loss)
-    print('penalty_2_loss', penalty_2_loss)
-    print('penalty_3_loss', penalty_3_loss)
-    print('penalty_4_loss', penalty_4_loss)
+    # print('penalty_1_loss', penalty_1_loss)
+    # print('penalty_2_loss', penalty_2_loss)
+    # print('penalty_3_loss', penalty_3_loss)
+    # print('penalty_4_loss', penalty_4_loss)
 
+    return penalty_1_loss + penalty_2_loss + penalty_3_loss + penalty_4_loss

@@ -17,13 +17,19 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     trading_volume_unit = 100000000
     trading_price_unit = 100
 
-    # Compute Mean Squared Error for the first 4 sequences
+    # # Compute Mean Squared Error for the first 4 sequences
     mse_loss = F.mse_loss(mse_outputs / trading_price_unit , mse_targets / trading_price_unit)
 
     # Compute Absolute Difference for the last sequence
     abs_loss = torch.mean( (torch.abs(abs_outputs - abs_targets) / trading_volume_unit) * trading_volume_weight)
 
-    total_loss = mse_loss + abs_loss
+    time_tendency_loss = time_series_loss(logits, target)
+
+    # print('mse_loss', mse_loss)
+    # print('abs_loss', abs_loss)
+    # print('time_tendency_loss', time_tendency_loss)
+
+    total_loss = mse_loss + abs_loss + time_tendency_loss
 
     return total_loss
 
