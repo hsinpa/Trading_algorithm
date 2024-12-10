@@ -12,7 +12,7 @@ def prepare_dataset(input_dates_size, output_dates_size, batch):
     stock_symbols = ['AAPL', 'TSLA', 'MSFT']
 
     # Fetch historical stock price data using yfinance
-    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2023-01-30')
+    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2013-08-01')
     validate_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='2012-12-30')
 
     train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, stocks=stock_symbols,
@@ -30,12 +30,12 @@ def main():
     input_dates_size = 100
     output_dates_size = 5
     window_size = input_dates_size
-    batch = 32
-    num_epochs = 4
+    batch = 16
+    num_epochs = 1
 
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
-    config = TransformerConfig(embed_dim=1024, output_dim=output_dates_size,
+    config = TransformerConfig(embed_dim=1024, output_dim=output_dates_size, batch_size=batch,
                                attention_head_size=8, attention_layer_size=12,
                                hidden_dropout_prob=0.1, window_size=window_size,
                                masking=False, device=device)

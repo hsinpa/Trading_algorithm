@@ -8,6 +8,7 @@ from src.transformer.attention_component import MultiHeadAttention
 
 @dataclass
 class TransformerConfig:
+    batch_size: int
     embed_dim: int
     window_size: int
     output_dim: int

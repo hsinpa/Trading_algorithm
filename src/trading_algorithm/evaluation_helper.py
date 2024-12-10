@@ -85,4 +85,8 @@ def revert_z_normalization(x_normalized: torch.Tensor, mean: torch.Tensor, std: 
     return x_normalized * std + mean
 
 
+def calculate_num_patches(input_length: int, patch_size: int, stride: int, padding: int):
+    num_patches = ((input_length + 2 * padding - patch_size) // stride) + 1
+    return num_patches
+
 

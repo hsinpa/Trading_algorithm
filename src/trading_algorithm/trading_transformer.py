@@ -1,3 +1,4 @@
+from src.transformer.patch_embedding import PatchEmbedding
 from src.transformer.transformer_component import TransformerConfig, TransformerLayer
 import torch
 import torch.nn as nn
@@ -32,12 +33,17 @@ class TradingEmbedding(nn.Module):
 class TradingTransformer(nn.Module):
     def __init__(self, config: TransformerConfig):
         super().__init__()
+
+        self._patch_embedding = PatchEmbedding(batch=config.batch_size, window_size=config.window_size, feature_dim=6,
+                                               embed_dim=config.embed_dim, patch_size=20, stride=10, padding=0)
         self.embeddings = TradingEmbedding(config)
         self.layers = nn.ModuleList([TransformerLayer(config) for _ in range(config.attention_layer_size)])
         self.final_norm = nn.LayerNorm(config.embed_dim)
         self.output_layer = nn.Linear(config.embed_dim, config.output_dim, bias=True)
 
     def forward(self, x):
+        patch_embedd = self._patch_embedding(x)
+
         x = self.embeddings(x)
 
         for layer in self.layers:
