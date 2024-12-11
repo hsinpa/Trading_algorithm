@@ -10,7 +10,7 @@ from src.trading_algorithm.stock_data_table import STOCK_COMPANY_IDS
 def get_separate_chunk(chunks: numpy.array, container: list[torch.tensor],  date_index, stocks: list[str]):
     stock_size = len(stocks)
     for stock_index in range(stock_size):
-        stock_id = STOCK_COMPANY_IDS[stocks[stock_index]]
+        # stock_id = STOCK_COMPANY_IDS[stocks[stock_index]]
         open_index = stock_index
         high_index = stock_size + stock_index
         low_index = (stock_size * 2) +stock_index
@@ -24,7 +24,7 @@ def get_separate_chunk(chunks: numpy.array, container: list[torch.tensor],  date
         container[stock_index][4][date_index] = chunks[volume_index] # Volume
 
         # Company label
-        container[stock_index][5][0] = stock_id
+        # container[stock_index][5][0] = stock_id
 
 
 class TradeDataSet(Dataset):
@@ -43,9 +43,8 @@ class TradeDataSet(Dataset):
             if len(target_chunk) < output_dates_size:
                 break
 
-            # stripe + 1, for additional column to insert company label
-            accumulate_input_chunk = [torch.tensor(numpy.zeros([stripe + 1, input_dates_size]), dtype=torch.float32) for i in range(stock_size)]
-            accumulate_output_chunk = [torch.tensor(numpy.zeros([stripe + 1, output_dates_size]), dtype=torch.float32) for i in range(stock_size)]
+            accumulate_input_chunk = [torch.tensor(numpy.zeros([stripe, input_dates_size]), dtype=torch.float32) for i in range(stock_size)]
+            accumulate_output_chunk = [torch.tensor(numpy.zeros([stripe, output_dates_size]), dtype=torch.float32) for i in range(stock_size)]
 
             for x in range(0, len(input_chunk), 1):
                 x_chunk = numpy.asarray([input_chunk[x][i:i + stripe] for i in range(0, len(input_chunk[x]), stripe)]).flatten()

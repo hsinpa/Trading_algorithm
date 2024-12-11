@@ -16,25 +16,34 @@ class PatchEmbedding(nn.Module):
         self.padding_patch_layer = nn.ReplicationPad1d((0, padding))
 
         patch_length = calculate_num_patches(window_size, patch_size, stride, padding)
-        position_enc = positional_encoding_sin_cos(patch_length, patch_size).unsqueeze(0).unsqueeze(0)
+        position_enc = positional_encoding_sin_cos(feature_dim, embed_dim).unsqueeze(0)
 
-        # in_features = feature_dim * patch_size must match the actual flattened patch dimension
-        self.proj = nn.Linear(feature_dim * patch_size, embed_dim)
+        print('Position emb shape', position_enc.shape)
+        self.proj = nn.Linear(patch_length * patch_size, embed_dim)
         self.register_buffer("pe", position_enc)
 
+        self.layer_norm = nn.LayerNorm(embed_dim, eps=1e-12)
+        self.dropout = nn.Dropout()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.padding_patch_layer(x)
         x = x.unfold(dimension=-1, size=self.patch_size, step=self.stride)
 
-        # Positional encoding
-        x = x + self.pe
-
         print('unfold', x.shape)
 
         # Flat
         x = x.reshape(self.batch, self.feature_dim, -1)  # Shape: (batch, feature, num_patches * embed_dim)
-
         print('Flat', x.shape)
+
+        # Linear
+        x = self.proj(x)
+
+        # Positional encoding
+        x = x + self.pe
+
+        x = self.layer_norm(x)
+        x = self.dropout(x)
+
+        print('Patch Embedding', x.shape)
 
         return x

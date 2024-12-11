@@ -34,7 +34,8 @@ class TradingTransformer(nn.Module):
     def __init__(self, config: TransformerConfig):
         super().__init__()
 
-        self._patch_embedding = PatchEmbedding(batch=config.batch_size, window_size=config.window_size, feature_dim=6,
+        self._patch_embedding = PatchEmbedding(batch=config.batch_size, window_size=config.window_size,
+                                               feature_dim=config.variates_size,
                                                embed_dim=config.embed_dim, patch_size=20, stride=10, padding=0)
         self.embeddings = TradingEmbedding(config)
         self.layers = nn.ModuleList([TransformerLayer(config) for _ in range(config.attention_layer_size)])
@@ -45,9 +46,6 @@ class TradingTransformer(nn.Module):
         patch_embedd = self._patch_embedding(x)
 
         x = self.embeddings(x)
-
-        x = self._patch_embeddings(x)
-        print('After patching', x.shape)
 
         # for layer in self.layers:
         #     x = layer(x)

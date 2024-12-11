@@ -12,6 +12,7 @@ class TransformerConfig:
     embed_dim: int
     window_size: int
     output_dim: int
+    variates_size: int
 
     attention_head_size: int
     attention_layer_size: int

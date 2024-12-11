@@ -38,7 +38,7 @@ def main():
     config = TransformerConfig(embed_dim=1024, output_dim=output_dates_size, batch_size=batch,
                                attention_head_size=8, attention_layer_size=12,
                                hidden_dropout_prob=0.1, window_size=window_size,
-                               masking=False, device=device)
+                               variates_size=5, masking=False, device=device)
 
     trading_transformer = TradingTransformer(config)
     transformer_model = trading_transformer.to(device)
