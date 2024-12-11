@@ -6,7 +6,9 @@ from src.trading_algorithm.evaluation_helper import z_normalization, revert_z_no
 from src.trading_algorithm.trading_dataset import TradeDataSet, get_data_loader
 
 # Define the stock symbol and time period
-stock_symbols = ['AAPL', 'TSLA']
+
+
+stock_symbols = ['^DJI']
 # stock_symbols = ['AAPL', 'TSLA', 'MSFT']
 
 input_dates_size = 4

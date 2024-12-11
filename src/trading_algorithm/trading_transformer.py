@@ -46,11 +46,14 @@ class TradingTransformer(nn.Module):
 
         x = self.embeddings(x)
 
-        for layer in self.layers:
-            x = layer(x)
+        x = self._patch_embeddings(x)
+        print('After patching', x.shape)
 
-        x = self.final_norm(x)
-
-        x = self.output_layer(x)
+        # for layer in self.layers:
+        #     x = layer(x)
+        #
+        # x = self.final_norm(x)
+        #
+        # x = self.output_layer(x)
 
         return x
