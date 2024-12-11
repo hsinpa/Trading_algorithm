@@ -38,12 +38,17 @@ class PatchEmbedding(nn.Module):
         self.value_embedding = nn.Linear(patch_len, d_model, bias=False)
 
         # Positional embedding
+        self.learnable_pos_embedding = nn.Embedding(patch_len, d_model)
+        self.position_ids = torch.arange(patch_len, dtype=torch.long).unsqueeze(0)
+
         self.position_embedding = PositionalEmbedding(d_model)
 
         # Residual dropout
         self.dropout = nn.Dropout(p=0.1)
 
     def forward(self, x):
+        position_embeddings = self.learnable_pos_embedding(self.position_ids)
+
         # do patching
         x = self.padding_patch_layer(x)
         x = x.unfold(dimension=-1, size=self.patch_len, step=self.stride)

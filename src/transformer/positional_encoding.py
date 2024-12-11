@@ -4,6 +4,7 @@ import torch
 from torch import nn
 
 
+
 def positional_encoding(seq_len: int, embedding_dim: int):
     position_index = torch.arange(seq_len).unsqueeze(1)
 
