@@ -34,18 +34,13 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     return total_loss
 
 def calc_loss_batch(model: nn.Module, input_batch: torch.Tensor, target_batch: torch.Tensor, device: torch.device):
-    # The last row is extra information, extract before normalization
-    last_row = input_batch[:, -1, :].to(device=device) # Stock ID
-    input_remaining_batch = input_batch[:, :-1, :]
-    target_remaining_batch = target_batch[:, :-1, :]
+    input_normalize_batch, input_mean, input_std = z_normalization(input_batch)
 
-    input_normalize_batch, input_mean, input_std = z_normalization(input_remaining_batch)
-
-    input_normalize_batch, target_normalize_batch = input_normalize_batch.to(device=device), target_remaining_batch.to(device=device)
+    input_normalize_batch, target_normalize_batch = input_normalize_batch.to(device=device), target_batch.to(device=device)
     mean, std = input_mean.to(device=device), input_std.to(device=device)
-    modified_tensor = torch.cat((input_normalize_batch, last_row.unsqueeze(1)), dim=1)
+    # modified_tensor = torch.cat((input_normalize_batch, last_row.unsqueeze(1)), dim=1)
 
-    logits = model(modified_tensor)
+    logits = model(input_normalize_batch)
     revert_logits = revert_z_normalization(logits, mean, std)
 
     return trading_loss(revert_logits, target_normalize_batch)

@@ -14,6 +14,12 @@ class TransformerConfig:
     output_dim: int
     variates_size: int
 
+    patch_length: int
+    patch_size: int
+    patch_dim: int
+    patch_stride: int
+    patch_padding: int
+
     attention_head_size: int
     attention_layer_size: int
     hidden_dropout_prob: float
@@ -25,20 +31,20 @@ class TransformerConfig:
 class TransformerLayer(nn.Module):
     def __init__(self, config: TransformerConfig):
         super().__init__()
-        self.layer_norm_1 = nn.LayerNorm(config.embed_dim)
-        self.layer_norm_2 = nn.LayerNorm(config.embed_dim)
+        self.layer_norm_1 = nn.LayerNorm(config.patch_dim)
+        self.layer_norm_2 = nn.LayerNorm(config.patch_dim)
 
-        self.attention = MultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
+        self.attentions = MultiHeadAttention(window_size=config.window_size, embed_dim=config.patch_dim,
                                             num_heads=config.attention_head_size, mask=config.masking)
 
-        self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4,
+        self.feed_forward = FeedForward(hidden_size=config.patch_dim, intermediate_size=config.patch_dim * 4,
                                         hidden_dropout_prob=config.hidden_dropout_prob)
 
     def forward(self, x):
         # Apply layer normalization and then copy input into query, key, value
         hidden_state = self.layer_norm_1(x)
         # Apply attention with a skip connection
-        x = x + self.attention(hidden_state)
+        x = x + self.attentions(hidden_state)
         # Apply feed-forward layer with a skip connection
         x = x + self.feed_forward(self.layer_norm_2(x))
         return x

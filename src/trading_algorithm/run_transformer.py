@@ -1,8 +1,11 @@
+import math
+
 import torch
 from torch.optim import Optimizer
 import yfinance as yf
 
-from src.trading_algorithm.evaluation_helper import evaluate_model, calc_loss_batch, z_normalization
+from src.trading_algorithm.evaluation_helper import evaluate_model, calc_loss_batch, z_normalization, \
+    calculate_num_patches
 from src.trading_algorithm.trading_dataset import TradeDataSet, get_data_loader
 from src.trading_algorithm.trading_transformer import TradingEmbedding, TradingTransformer
 from src.transformer.transformer_component import TransformerConfig
@@ -12,7 +15,7 @@ def prepare_dataset(input_dates_size, output_dates_size, batch):
     stock_symbols = ['AAPL', 'TSLA', 'MSFT']
 
     # Fetch historical stock price data using yfinance
-    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2013-08-01')
+    train_data = yf.download(' '.join(stock_symbols), start='2013-01-01', end='2024-08-01')
     validate_data = yf.download(' '.join(stock_symbols), start='2011-01-01', end='2012-12-30')
 
     train_data_loader = get_data_loader(train_data, input_dates_size=input_dates_size, stocks=stock_symbols,
@@ -30,14 +33,22 @@ def main():
     input_dates_size = 100
     output_dates_size = 5
     window_size = input_dates_size
-    batch = 16
-    num_epochs = 1
+    embed_dim = 1024
+    batch = 32
+    num_epochs = 4
+    patch_size = 10
+    patch_stride = math.floor(patch_size / 1.5)
+    patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
+    patch_dim = embed_dim // patch_length
 
+    # print('patch_stride', patch_stride, 'patch_length', patch_length, 'patch_dim', patch_dim)
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
-    config = TransformerConfig(embed_dim=1024, output_dim=output_dates_size, batch_size=batch,
+    config = TransformerConfig(embed_dim=embed_dim, output_dim=output_dates_size, batch_size=batch,
                                attention_head_size=8, attention_layer_size=12,
                                hidden_dropout_prob=0.1, window_size=window_size,
+                            patch_dim=patch_dim, patch_stride=patch_stride,
+                            patch_size=patch_size, patch_length=patch_length, patch_padding=0,
                                variates_size=5, masking=False, device=device)
 
     trading_transformer = TradingTransformer(config)

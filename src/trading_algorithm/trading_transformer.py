@@ -34,24 +34,32 @@ class TradingTransformer(nn.Module):
     def __init__(self, config: TransformerConfig):
         super().__init__()
 
-        self._patch_embedding = PatchEmbedding(batch=config.batch_size, window_size=config.window_size,
-                                               feature_dim=config.variates_size, embed_dim=config.embed_dim,
-                                               patch_size=20, stride=10, padding=0, device=config.device)
+        self._patch_embedding = PatchEmbedding(config)
         self.embeddings = TradingEmbedding(config)
         self.layers = nn.ModuleList([TransformerLayer(config) for _ in range(config.attention_layer_size)])
         self.final_norm = nn.LayerNorm(config.embed_dim)
         self.output_layer = nn.Linear(config.embed_dim, config.output_dim, bias=True)
 
+        self.debug_layer = nn.Linear(config.window_size, config.output_dim)
+
     def forward(self, x):
-        patch_embedd = self._patch_embedding(x)
+        x = self._patch_embedding(x)
 
-        x = self.embeddings(x)
+        #
+        for layer in self.layers:
+            x = layer(x)
 
-        # for layer in self.layers:
-        #     x = layer(x)
+        # print('after attention', x.shape)
         #
-        # x = self.final_norm(x)
+        B, F, P, PE = x.shape
+        x = x.view(B, F, P * PE)
         #
-        # x = self.output_layer(x)
+        # print('after view', x.is_contiguous())
+        # # x = x.contiguous().view(x.size(0), x.size(1), -1)
+        #
+        x = self.final_norm(x)
+        x = self.output_layer(x)
+
+        # print('after output layer', x.is_contiguous())
 
         return x
