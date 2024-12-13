@@ -45,14 +45,16 @@ class TradingTransformer(nn.Module):
     def forward(self, x):
         x = self._patch_embedding(x)
 
+        # print('after _patch_embedding', x.shape)
+
         #
         for layer in self.layers:
             x = layer(x)
 
-        # print('after attention', x.shape)
+        print('after attention', x.shape)
         #
-        B, F, P, PE = x.shape
-        x = x.view(B, F, P * PE)
+        # B, F, P, PE = x.shape
+        # x = x.view(B, F, P * PE)
         #
         # print('after view', x.is_contiguous())
         # # x = x.contiguous().view(x.size(0), x.size(1), -1)

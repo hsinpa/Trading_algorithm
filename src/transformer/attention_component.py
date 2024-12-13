@@ -9,18 +9,15 @@ from src.transformer.itransformer_component import FullAttention
 
 def scaled_dot_product_attention(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor,
                                  mask: torch.Tensor = None):
-    # query, key, value shape: (B, P, H, V)
     dim_k = key.size(-1)
-
-    # Instead of bmm (which works for (B, N, M) only),
-    # use matmul which supports arbitrary batch dimensions.
-    scores = torch.matmul(query, key.transpose(-1, -2)) / sqrt(dim_k)
+    scores = torch.bmm(query, key.transpose(2, 1)) / sqrt(dim_k)
 
     if mask is not None:
         scores = scores.masked_fill(mask == 0, float("-inf"))
 
     weights = F.softmax(scores, dim=-1)
-    attn_outputs = torch.matmul(weights, value)
+
+    attn_outputs = torch.bmm(weights, value)
 
     return attn_outputs
 

@@ -1,5 +1,6 @@
 import math
 
+import numpy
 import torch
 from torch.optim import Optimizer
 import yfinance as yf
@@ -33,7 +34,7 @@ def main():
     input_dates_size = 100
     output_dates_size = 5
     window_size = input_dates_size
-    embed_dim = 1024
+    embed_dim = 768
     batch = 32
     num_epochs = 4
     patch_size = 10
@@ -45,15 +46,18 @@ def main():
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
     config = TransformerConfig(embed_dim=embed_dim, output_dim=output_dates_size, batch_size=batch,
-                               attention_head_size=8, attention_layer_size=12,
-                               hidden_dropout_prob=0.1, window_size=window_size,
-                            patch_dim=patch_dim, patch_stride=patch_stride,
-                            patch_size=patch_size, patch_length=patch_length, patch_padding=0,
-                               variates_size=5, masking=False, device=device)
+                            attention_head_size=8, attention_layer_size=12,
+                            hidden_dropout_prob=0.1, window_size=window_size,
+                            patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
+                            patch_padding=0, variates_size=5, masking=False, device=device)
 
     trading_transformer = TradingTransformer(config)
     transformer_model = trading_transformer.to(device)
     optimizer: Optimizer = torch.optim.AdamW(transformer_model.parameters(), lr=0.0004, weight_decay=0.1)
+
+    model_parameters = filter(lambda p: p.requires_grad, transformer_model.parameters())
+    params = sum([numpy.prod(p.size()) for p in model_parameters])
+    print('Model parameters', params)
 
     for epoch in range(num_epochs):
         transformer_model.train()

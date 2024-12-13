@@ -9,7 +9,7 @@ class PatchEmbedding(nn.Module):
         self.batch = config.batch_size
         self.patch_size = config.patch_size
         self.stride = config.patch_stride
-        self.embed_dim = config.patch_dim
+        self.embed_dim = config.embed_dim
         self.patch_length = config.patch_length
         self.padding_patch_layer = nn.ReplicationPad1d((0, config.patch_padding))
 
@@ -35,9 +35,13 @@ class PatchEmbedding(nn.Module):
 
         # Positional encoding
         x = x + position_embeddings
+
+        B, F, P, PE = x.shape
+        x = x.view(B, F * P, PE)
+
         x = self.layer_norm(x)
         x = self.dropout(x)
 
-        # print('Patch Embedding', x.shape)
+        print('Patch Embedding', x.shape)
 
         return x
