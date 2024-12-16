@@ -42,6 +42,6 @@ class PatchEmbedding(nn.Module):
         x = self.layer_norm(x)
         x = self.dropout(x)
 
-        print('Patch Embedding', x.shape)
+       #  print('Patch Embedding', x.shape)
 
         return x

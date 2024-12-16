@@ -42,7 +42,7 @@ def main():
     patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
     patch_dim = embed_dim // patch_length
 
-    # print('patch_stride', patch_stride, 'patch_length', patch_length, 'patch_dim', patch_dim)
+    print('patch_stride', patch_stride, 'patch_length', patch_length, 'patch_dim', patch_dim)
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
     config = TransformerConfig(embed_dim=embed_dim, output_dim=output_dates_size, batch_size=batch,
