@@ -42,6 +42,9 @@ def main():
     patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
     patch_dim = embed_dim // patch_length
 
+    initial_lr = 1e-10
+    peak_lr = 1e-5
+
     print('patch_stride', patch_stride, 'patch_length', patch_length, 'patch_dim', patch_dim)
     train_data_loader, validate_data_loader = prepare_dataset(input_dates_size, output_dates_size, batch)
 
@@ -51,9 +54,14 @@ def main():
                             patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
                             patch_padding=0, variates_size=5, masking=False, device=device)
 
+    total_steps = len(train_data_loader) * num_epochs
+    warm_up_steps = int(0.2 * total_steps)
+
     trading_transformer = TradingTransformer(config)
     transformer_model = trading_transformer.to(device)
-    optimizer: Optimizer = torch.optim.AdamW(transformer_model.parameters(), lr=0.0004, weight_decay=0.1)
+    optimizer: Optimizer = torch.optim.AdamW(transformer_model.parameters(), weight_decay=0.1)
+    lr_increment = (peak_lr - initial_lr) / warm_up_steps
+    global_step = -1
 
     model_parameters = filter(lambda p: p.requires_grad, transformer_model.parameters())
     params = sum([numpy.prod(p.size()) for p in model_parameters])
@@ -64,6 +72,15 @@ def main():
 
         for i, (input_batch, target_batch) in enumerate(train_data_loader):
             optimizer.zero_grad()
+            global_step += 1
+
+            if global_step < warm_up_steps:
+                lr = initial_lr + global_step * lr_increment
+            else:
+                lr = peak_lr
+
+            for param_group in optimizer.param_groups:
+                param_group["lr"] = lr
 
             loss = calc_loss_batch(transformer_model, input_batch, target_batch, device)
 
