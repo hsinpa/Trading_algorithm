@@ -6,18 +6,18 @@ import torch
 from torch.optim import Optimizer
 
 from src.dataset.process_dataset import get_data_loader
-from src.trading_algorithm.evaluation_helper import calculate_num_patches
+from src.trading_algorithm.evaluation_helper import calculate_num_patches, calc_loss_batch
 from src.trading_algorithm.trading_transformer import TradingTransformer
 from src.transformer.transformer_component import TransformerConfig
 
-directory_path = './assets/production'
+directory_path = './assets/playground'
 
 input_dates_size = 100
 output_dates_size = 5
 window_size = input_dates_size
-embed_dim = 768
-batch = 32
-num_epochs = 4
+embed_dim = 256
+batch = 8
+num_epochs = 1
 patch_size = 10
 patch_stride = math.floor(patch_size / 1.5)
 patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
@@ -27,7 +27,6 @@ initial_lr = 1e-10
 peak_lr = 1e-5
 
 print('patch_stride', patch_stride, 'patch_length', patch_length, 'patch_dim', patch_dim)
-
 
 def main():
     if os.path.isdir(directory_path) is False:
@@ -41,7 +40,7 @@ def main():
                                attention_head_size=8, attention_layer_size=12,
                                hidden_dropout_prob=0.1, window_size=window_size,
                                patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
-                               patch_padding=0, variates_size=5, masking=False, device=device)
+                               patch_padding=0, masking=False, device=device)
 
     train_data_loader, validate_data_loader, test_data_loader = get_data_loader(directory_path, batch)
 
@@ -51,6 +50,8 @@ def main():
     total_steps = len(train_data_loader) * num_epochs
     warm_up_steps = int(0.2 * total_steps)
 
+    print('Train data length', len(train_data_loader))
+
     optimizer: Optimizer = torch.optim.AdamW(transformer_model.parameters(), weight_decay=0.1)
     lr_increment = (peak_lr - initial_lr) / warm_up_steps
     global_step = -1
@@ -59,22 +60,34 @@ def main():
     params = sum([numpy.prod(p.size()) for p in model_parameters])
     print('Model parameters', params)
 
+
     for epoch in range(num_epochs):
         # transformer_model.train()
 
         for i, batch_data in enumerate(train_data_loader):
-            print(batch_data)
-            # optimizer.zero_grad()
-            # global_step += 1
-            #
-            # if global_step < warm_up_steps:
-            #     lr = initial_lr + global_step * lr_increment
-            # else:
-            #     lr = peak_lr
-            #
-            # for param_group in optimizer.param_groups:
-            #     param_group["lr"] = lr
-            #
+            input_batch = batch_data['data']
+            target_batch = batch_data['label']
+            print('input_batch shape', input_batch.shape)
+
+            optimizer.zero_grad()
+            global_step += 1
+
+            if global_step < warm_up_steps:
+                lr = initial_lr + global_step * lr_increment
+            else:
+                lr = peak_lr
+
+            for param_group in optimizer.param_groups:
+                param_group["lr"] = lr
+
+            loss = calc_loss_batch(transformer_model, input_batch, target_batch, device)
+
+            if i % 10 == 0:
+                print(f'train_loss: {loss}')
+
+            loss.backward()
+            optimizer.step()
+
 
 
 if __name__ == '__main__':

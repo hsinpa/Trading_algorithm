@@ -52,7 +52,7 @@ def main():
                             attention_head_size=8, attention_layer_size=12,
                             hidden_dropout_prob=0.1, window_size=window_size,
                             patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
-                            patch_padding=0, variates_size=5, masking=False, device=device)
+                            patch_padding=0, masking=False, device=device)
 
     total_steps = len(train_data_loader) * num_epochs
     warm_up_steps = int(0.2 * total_steps)
@@ -82,6 +82,7 @@ def main():
             for param_group in optimizer.param_groups:
                 param_group["lr"] = lr
 
+            print(input_batch)
             loss = calc_loss_batch(transformer_model, input_batch, target_batch, device)
 
             if i % 10 == 0:

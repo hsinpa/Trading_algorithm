@@ -1,9 +1,10 @@
 import json
 
-from datasets import Dataset
+from datasets import Dataset, Features, Value
 from torch.utils.data import DataLoader
-
 from src.dataset.data_type import StockDataType
+from datasets import disable_caching
+disable_caching()
 
 class DataProcessor:
     def __init__(self, file_path: str, shuffle: bool):
@@ -11,11 +12,17 @@ class DataProcessor:
         self._shuffle = shuffle
 
     def get_data_loader(self):
+        # features: Features = Features(
+        #     {'data': Value(dtype='float32', id=None),
+        #      'label': Value(dtype='float32', id=None),
+        #      'stock_id': Value(dtype='string', id=None),
+        #      }
+        # )
         ds = Dataset.from_generator(self._huggingface_data_gen).with_format("torch")
+        # cache_delete = ds.cleanup_cache_files()
 
         if self._shuffle:
             ds = ds.shuffle()
-
         return ds
 
     def _huggingface_data_gen(self):
@@ -34,6 +41,6 @@ def get_data_loader(directory_path: str, batch_size: int):
     validation_data = DataProcessor(validation_file, shuffle=True).get_data_loader()
     test_data = DataProcessor(test_file, shuffle=True).get_data_loader()
 
-    return (DataLoader(train_data, batch_size=batch_size, drop_last=True),
+    return (DataLoader(train_data, batch_size=batch_size,  drop_last=True),
             DataLoader(validation_data, batch_size=batch_size, drop_last=True),
             DataLoader(test_data, batch_size=batch_size, drop_last=True))

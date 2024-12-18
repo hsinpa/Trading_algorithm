@@ -12,7 +12,6 @@ class TransformerConfig:
     embed_dim: int
     window_size: int
     output_dim: int
-    variates_size: int
 
     patch_length: int
     patch_size: int

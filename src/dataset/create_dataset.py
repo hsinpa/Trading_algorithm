@@ -9,17 +9,14 @@ from src.dataset.data_type import StockDataType
 
 def get_separate_chunk(chunks: numpy.array, container: numpy.ndarray, date_index, stocks: list[str], y_label: bool):
     stock_size = len(stocks)
-    stripe = 5
-
     container[0][date_index] = chunks[0]  # Open
-    container[1][date_index] = chunks[1]  # High
-    container[2][date_index] = chunks[2]  # Low
-    container[3][date_index] = chunks[3]  # Close
-    container[4][date_index] = chunks[4]  # Volume
-
+    container[1][date_index] = chunks[int(1 * stock_size)]  # High
+    container[2][date_index] = chunks[int(2 * stock_size)]  # Low
+    container[3][date_index] = chunks[int(3 * stock_size)]   # Close
+    container[4][date_index] = chunks[int(4 * stock_size)]  # Volume
     if y_label is False:
         for stock_index in range(stock_size - 1):
-            container[5 + stock_index ][date_index] = chunks[(stripe * stock_index) + 3] # Close
+            container[5 + stock_index ][date_index] = chunks[(3 * stock_size) + stock_index] # Close
 
 def reset(directory_path: str):
     train_file = f'{directory_path}/train.txt'
@@ -77,8 +74,8 @@ def create_datafile(data: numpy.ndarray, stocks: list[str], input_dates_size: in
         if len(target_chunk) < output_dates_size:
             break
 
-        accumulate_input_chunk = numpy.zeros([stripe + supplement_stock, input_dates_size], dtype=numpy.float16)
-        accumulate_output_chunk = numpy.zeros([stripe, output_dates_size], dtype=numpy.float16)
+        accumulate_input_chunk = numpy.zeros([stripe + supplement_stock, input_dates_size], dtype=numpy.float32)
+        accumulate_output_chunk = numpy.zeros([stripe, output_dates_size], dtype=numpy.float32)
         #
         for x in range(0, len(input_chunk), 1):
             x_chunk = numpy.asarray([input_chunk[x][i:i + stripe] for i in range(0, len(input_chunk[x]), stripe)]).flatten()
@@ -87,7 +84,6 @@ def create_datafile(data: numpy.ndarray, stocks: list[str], input_dates_size: in
         for y in range(0, len(target_chunk), 1):
             y_chunk = numpy.asarray([target_chunk[y][i:i + stripe] for i in range(0, len(target_chunk[y]), stripe)]).flatten()
             get_separate_chunk(y_chunk, accumulate_output_chunk, y, stocks, True)
-
 
         stock_data_type = StockDataType(stock_id=stock_id,
                                         x_data=accumulate_input_chunk.tolist(),
@@ -108,8 +104,6 @@ def create_whole_datafile(data: DataFrame, stocks: list[str], input_dates_size: 
     # Define the split sizes
     val_ratio = 0.05
     test_ratio = 0.1
-
-    print('Stock ID', stocks[0])
 
     train_data, val_data, test_data = split_data(full_data_array,
                                                  math.ceil(full_data_length * val_ratio),

@@ -114,7 +114,9 @@ PRODUCTION_SETS =[
 ]
 
 PLAYGROUND_SETS = [
-    {'stock': 'AAPL', 'start': '2022-01-01', 'end': '2022-08-01'},
+    {'stock': 'AAPL', 'start': '2013-01-01', 'end': '2024-08-01'},
+    # {'stock': 'MSFT', 'start': '2013-01-01', 'end': '2024-08-01'},
+    # {'stock': 'TSLA', 'start': '2013-01-01', 'end': '2024-08-01'},
 ]
 
 MARKET_INDEX = [
