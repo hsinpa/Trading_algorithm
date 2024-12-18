@@ -13,9 +13,9 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     mse_targets = target[:, :4, :]  # First 4 sequences of target
     abs_targets = target[:, 4:, :]  # Last sequence of target
 
-    trading_volume_weight = 0.1
-    trading_volume_unit = 100000000
-    trading_price_unit = 100
+    trading_volume_weight = 1.0
+    trading_volume_unit = 1000000
+    trading_price_unit = 1
 
     # # Compute Mean Squared Error for the first 4 sequences
     mse_loss = F.mse_loss(mse_outputs / trading_price_unit , mse_targets / trading_price_unit)

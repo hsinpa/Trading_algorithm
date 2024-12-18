@@ -34,9 +34,9 @@ def main():
     input_dates_size = 100
     output_dates_size = 5
     window_size = input_dates_size
-    embed_dim = 768
+    embed_dim = 256
     batch = 32
-    num_epochs = 4
+    num_epochs = 2
     patch_size = 10
     patch_stride = math.floor(patch_size / 1.5)
     patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
