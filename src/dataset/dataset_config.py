@@ -92,13 +92,13 @@ PRODUCTION_SETS =[
     {'stock': 'SCHW', 'start': '2000-01-01', 'end': '2024-11-20'},  # The Charles Schwab Corporation
     {'stock': 'BA', 'start': '2000-01-01', 'end': '2024-11-20'},  # Boeing Company
     {'stock': 'ADP', 'start': '2000-01-01', 'end': '2024-11-20'},  # Automatic Data Processing
-
+    #
     {'stock': 'VRTX', 'start': '2000-01-01', 'end': '2024-11-20'},  # Vertex Pharmaceuticals Inc.
     {'stock': 'FI', 'start': '2000-01-01', 'end': '2024-11-20'},  # Fiserv, Inc.
-    {'stock': 'TMUS', 'start': '2000-01-01', 'end': '2024-11-20'},  # T-Mobile US, Inc.
+    {'stock': 'TMUS', 'start': '2009-01-01', 'end': '2024-11-20'},  # T-Mobile US, Inc.
     {'stock': 'BMY', 'start': '2000-01-01', 'end': '2024-11-20'},  # Bristol-Myers Squibb Co.
     {'stock': 'GILD', 'start': '2000-01-01', 'end': '2024-11-20'},  # Gilead Sciences Inc.
-
+    #
     {'stock': 'DE', 'start': '2000-01-01', 'end': '2024-11-20'},  # Deere & Company
     {'stock': 'SBUX', 'start': '2000-01-01', 'end': '2024-11-20'},  # Starbucks Corp.
     {'stock': 'ANET', 'start': '2015-01-01', 'end': '2024-11-20'},  # Arista Networks
@@ -110,16 +110,15 @@ PRODUCTION_SETS =[
     {'stock': 'LMT', 'start': '2000-01-01', 'end': '2024-11-20'},  # Lockheed Martin Corp.
     {'stock': 'KKR', 'start': '2011-01-01', 'end': '2024-11-20'},
     {'stock': 'AMT', 'start': '2000-01-01', 'end': '2024-11-20'},
-
 ]
 
 PLAYGROUND_SETS = [
     {'stock': 'AAPL', 'start': '2013-01-01', 'end': '2024-08-01'},
-    # {'stock': 'MSFT', 'start': '2013-01-01', 'end': '2024-08-01'},
-    # {'stock': 'TSLA', 'start': '2013-01-01', 'end': '2024-08-01'},
+    {'stock': 'MSFT', 'start': '2013-01-01', 'end': '2024-08-01'},
+    {'stock': 'TSLA', 'start': '2013-01-01', 'end': '2024-08-01'},
 ]
 
 MARKET_INDEX = [
-    '^DJI', # Dow Jones
+    '^SPX', # SP500
     '^SOX', # PHLX Semiconductor
 ]

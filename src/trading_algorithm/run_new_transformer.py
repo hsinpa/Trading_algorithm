@@ -6,18 +6,18 @@ import torch
 from torch.optim import Optimizer
 
 from src.dataset.process_dataset import get_data_loader
-from src.trading_algorithm.evaluation_helper import calculate_num_patches, calc_loss_batch
+from src.trading_algorithm.evaluation_helper import calculate_num_patches, calc_loss_batch, evaluate_model
 from src.trading_algorithm.trading_transformer import TradingTransformer
 from src.transformer.transformer_component import TransformerConfig
 
-directory_path = './assets/playground'
+directory_path = './assets/production'
 
 input_dates_size = 100
 output_dates_size = 5
 window_size = input_dates_size
 embed_dim = 256
-batch = 8
-num_epochs = 1
+batch = 32
+num_epochs = 2
 patch_size = 10
 patch_stride = math.floor(patch_size / 1.5)
 patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
@@ -60,14 +60,12 @@ def main():
     params = sum([numpy.prod(p.size()) for p in model_parameters])
     print('Model parameters', params)
 
-
     for epoch in range(num_epochs):
-        # transformer_model.train()
+        transformer_model.train()
 
         for i, batch_data in enumerate(train_data_loader):
             input_batch = batch_data['data']
             target_batch = batch_data['label']
-            print('input_batch shape', input_batch.shape)
 
             optimizer.zero_grad()
             global_step += 1
@@ -88,6 +86,10 @@ def main():
             loss.backward()
             optimizer.step()
 
+        eval_loss = evaluate_model(model=transformer_model, val_loader=validate_data_loader, device=device)
+        print(f'============== WARNING ==============')
+        print(f'eval_loss: {eval_loss}')
+        print(f'============== WARNING ==============')
 
 
 if __name__ == '__main__':

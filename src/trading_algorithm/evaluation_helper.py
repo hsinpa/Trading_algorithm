@@ -50,7 +50,11 @@ def calc_loss_loader(model: nn.Module, data_loader: DataLoader, device: torch.de
 
     num_batches = len(data_loader)
 
-    for i, (input_batch, target_batch) in enumerate(data_loader):
+    # for i, (input_batch, target_batch) in enumerate(data_loader):
+    for i, batch_data in enumerate(data_loader):
+        input_batch = batch_data['data']
+        target_batch = batch_data['label']
+
         loss = calc_loss_batch(model, input_batch, target_batch, device)
         total_loss += loss.item()
 

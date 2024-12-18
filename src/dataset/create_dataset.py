@@ -10,7 +10,7 @@ from src.dataset.data_type import StockDataType
 def get_separate_chunk(chunks: numpy.array, container: numpy.ndarray, date_index, stocks: list[str], y_label: bool):
     stock_size = len(stocks)
     container[0][date_index] = chunks[0]  # Open
-    container[1][date_index] = chunks[int(1 * stock_size)]  # High
+    container[1][date_index] = chunks[int(stock_size)]  # High
     container[2][date_index] = chunks[int(2 * stock_size)]  # Low
     container[3][date_index] = chunks[int(3 * stock_size)]   # Close
     container[4][date_index] = chunks[int(4 * stock_size)]  # Volume
@@ -50,7 +50,7 @@ def split_data(data, val_size, test_size):
         raise ValueError("Dataset is too small to allocate the desired validation and test sets.")
 
     # Shuffle the data to ensure randomness (optional)
-    data = numpy.random.permutation(data)
+    # data = numpy.random.permutation(data)
 
     # Split the data
     val_data = data[:val_size]
