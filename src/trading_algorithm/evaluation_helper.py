@@ -1,3 +1,5 @@
+import math
+
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
@@ -13,9 +15,10 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     mse_targets = target[:, :4, :]  # First 4 sequences of target
     abs_targets = target[:, 4:, :]  # Last sequence of target
 
-    trading_volume_weight = 1.0
+    trading_volume_weight = 0.1
     trading_volume_unit = 1000000
     trading_price_unit = 1
+    custom_loss_weight = 100.0
 
     # # Compute Mean Squared Error for the first 4 sequences
     mse_loss = F.mse_loss(mse_outputs / trading_price_unit , mse_targets / trading_price_unit)
@@ -23,13 +26,13 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     # Compute Absolute Difference for the last sequence
     abs_loss = torch.mean( (torch.abs(abs_outputs - abs_targets) / trading_volume_unit) * trading_volume_weight)
 
-    time_tendency_loss = time_series_loss(logits, target)
+    time_tendency_loss = time_series_loss(logits, target) * custom_loss_weight
 
     # print('mse_loss', mse_loss)
     # print('abs_loss', abs_loss)
     # print('time_tendency_loss', time_tendency_loss)
 
-    total_loss = mse_loss + abs_loss
+    total_loss = mse_loss + abs_loss + time_tendency_loss
 
     return total_loss
 
@@ -89,3 +92,11 @@ def calculate_num_patches(input_length: int, patch_size: int, stride: int, paddi
     return num_patches
 
 
+def conv1d_output_shape(
+        L_in: int,
+        kernel_size: int,
+        padding: int = 0,
+        stride: int = 1,
+) -> int:
+    # Formula for Conv1D output length
+    return math.floor( (L_in + 2 * padding - 1 * (kernel_size - 1) - 1) / stride + 1)

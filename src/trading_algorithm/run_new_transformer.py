@@ -10,7 +10,7 @@ from src.trading_algorithm.evaluation_helper import calculate_num_patches, calc_
 from src.trading_algorithm.trading_transformer import TradingTransformer
 from src.transformer.transformer_component import TransformerConfig
 
-directory_path = './assets/production'
+directory_path = './assets/playground'
 
 input_dates_size = 100
 output_dates_size = 5
@@ -38,6 +38,7 @@ def main():
 
     config = TransformerConfig(embed_dim=embed_dim, output_dim=output_dates_size, batch_size=batch,
                                attention_head_size=8, attention_layer_size=12,
+                               seq_len=7,
                                hidden_dropout_prob=0.1, window_size=window_size,
                                patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
                                patch_padding=0, masking=False, device=device)

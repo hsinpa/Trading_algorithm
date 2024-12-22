@@ -6,7 +6,6 @@ from src.dataset.dataset_config import PLAYGROUND_SETS, MARKET_INDEX, PRODUCTION
 directory_path = './assets/production'
 input_dates_size = 100
 output_dates_size = 5
-batch_size = 32
 reset(directory_path)
 
 # Create Data
@@ -17,9 +16,3 @@ for stock_symbol in PRODUCTION_SETS:
 
     data_processor = create_whole_datafile(yahoo_dataframe, stock_set, input_dates_size, output_dates_size,
                                            directory_path=directory_path)
-
-# Process Data
-# train_data_loader, validate_data_loader, test_data_loader = get_data_loader(directory_path, batch_size)
-#
-# for input_batch in train_data_loader:
-#     pass

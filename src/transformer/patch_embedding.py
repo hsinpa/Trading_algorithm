@@ -14,7 +14,6 @@ class PatchEmbedding(nn.Module):
         self.padding_patch_layer = nn.ReplicationPad1d((0, config.patch_padding))
 
         self.proj = nn.Linear(self.patch_size, self.embed_dim)
-
         self.position_ids = torch.arange(self.patch_length, dtype=torch.int, device=config.device).unsqueeze(0).unsqueeze(0)
 
         self.learnable_pos_embedding = nn.Embedding(config.patch_length, self.embed_dim)

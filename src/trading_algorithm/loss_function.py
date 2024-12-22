@@ -56,15 +56,15 @@ def penalty_4(predict_tensor: torch.Tensor):
     return torch.mean(relu_loss_sum)
 
 def time_series_loss(predict_tensor: torch.Tensor, target: torch.Tensor):
-    min_max_weight = 1000000
     penalty_1_loss =  penalty_1(predict_tensor, target)
-    penalty_2_loss = penalty_2(predict_tensor, target) / min_max_weight
-    penalty_3_loss = penalty_3(predict_tensor, target) / min_max_weight
+    penalty_2_loss = penalty_2(predict_tensor, target)
+    penalty_3_loss = penalty_3(predict_tensor, target)
     penalty_4_loss = penalty_4(predict_tensor)
 
     # print('penalty_1_loss', penalty_1_loss)
     # print('penalty_2_loss', penalty_2_loss)
     # print('penalty_3_loss', penalty_3_loss)
     # print('penalty_4_loss', penalty_4_loss)
+    # print('time_series_loss', penalty_1_loss + penalty_2_loss + penalty_3_loss + penalty_4_loss)
 
     return penalty_1_loss + penalty_2_loss + penalty_3_loss + penalty_4_loss

@@ -35,7 +35,7 @@ def main():
     output_dates_size = 5
     window_size = input_dates_size
     embed_dim = 256
-    batch = 32
+    batch = 8
     num_epochs = 2
     patch_size = 10
     patch_stride = math.floor(patch_size / 1.5)
@@ -51,6 +51,7 @@ def main():
     config = TransformerConfig(embed_dim=embed_dim, output_dim=output_dates_size, batch_size=batch,
                             attention_head_size=8, attention_layer_size=12,
                             hidden_dropout_prob=0.1, window_size=window_size,
+                               seq_len=7,
                             patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
                             patch_padding=0, masking=False, device=device)
 

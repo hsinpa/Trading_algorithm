@@ -18,6 +18,10 @@ def get_separate_chunk(chunks: numpy.array, container: numpy.ndarray, date_index
         for stock_index in range(stock_size - 1):
             container[5 + stock_index ][date_index] = chunks[(3 * stock_size) + stock_index] # Close
 
+
+    # Force the Volume to be the last row, for easier operation later
+    container[[4, -1], :] = container[[-1, 4], :]
+
 def reset(directory_path: str):
     train_file = f'{directory_path}/train.txt'
     validation_file = f'{directory_path}/validation.txt'
@@ -102,12 +106,16 @@ def create_whole_datafile(data: DataFrame, stocks: list[str], input_dates_size: 
     test_file = f'{directory_path}/test.txt'
 
     # Define the split sizes
-    val_ratio = 0.05
+    val_ratio = 0.1
     test_ratio = 0.1
+
 
     train_data, val_data, test_data = split_data(full_data_array,
                                                  math.ceil(full_data_length * val_ratio),
                                                  math.ceil(full_data_length * test_ratio) )
+    print("Full data length: ", len(train_data))
+    print("Val length: ", len(val_data))
+    print("Test length: ", len(test_data))
 
     create_datafile(train_data, stocks, input_dates_size, output_dates_size, train_file)
     create_datafile(val_data, stocks, input_dates_size, output_dates_size, validation_file)
