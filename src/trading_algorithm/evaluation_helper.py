@@ -32,7 +32,7 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     # print('abs_loss', abs_loss)
     # print('time_tendency_loss', time_tendency_loss)
 
-    total_loss = mse_loss + abs_loss + time_tendency_loss
+    total_loss = mse_loss + abs_loss
 
     return total_loss
 

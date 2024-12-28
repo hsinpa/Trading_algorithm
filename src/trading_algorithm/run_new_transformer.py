@@ -15,13 +15,13 @@ directory_path = './assets/playground'
 input_dates_size = 100
 output_dates_size = 5
 window_size = input_dates_size
-embed_dim = 256
+embed_dim = 512
 batch = 32
-num_epochs = 2
+num_epochs = 5
 patch_size = 10
 patch_stride = math.floor(patch_size / 1.5)
 patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
-patch_dim = embed_dim // patch_length
+patch_dim = embed_dim
 
 initial_lr = 1e-10
 peak_lr = 1e-5
@@ -41,7 +41,7 @@ def main():
                                seq_len=7,
                                hidden_dropout_prob=0.1, window_size=window_size,
                                patch_stride=patch_stride, patch_size=patch_size, patch_length=patch_length,
-                               patch_padding=0, masking=False, device=device)
+                               patch_padding=0, masking=True, device=device)
 
     train_data_loader, validate_data_loader, test_data_loader = get_data_loader(directory_path, batch)
 

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import torch
 import torch.nn as nn
 
-from src.transformer.attention_component import MultiHeadAttention
+from src.transformer.attention_component import MultiHeadAttention, FullMultiHeadAttention
 
 
 @dataclass
@@ -33,7 +33,7 @@ class TransformerLayer(nn.Module):
         self.layer_norm_1 = nn.LayerNorm(config.embed_dim)
         self.layer_norm_2 = nn.LayerNorm(config.embed_dim)
 
-        self.attentions = MultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
+        self.attentions = FullMultiHeadAttention(feature_size=config.seq_len, patch_size=config.patch_length, embed_dim=config.embed_dim,
                                             num_heads=config.attention_head_size, mask=config.masking)
 
         self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4,

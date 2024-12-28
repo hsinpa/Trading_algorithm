@@ -14,15 +14,20 @@ class PatchEmbedding(nn.Module):
         self.padding_patch_layer = nn.ReplicationPad1d((0, config.patch_padding))
 
         self.proj = nn.Linear(self.patch_size, self.embed_dim)
-        self.position_ids = torch.arange(self.patch_length, dtype=torch.int, device=config.device).unsqueeze(0).unsqueeze(0)
+
+        self.position_ids = torch.arange(self.patch_length, device=config.device).unsqueeze(0).expand(self.batch, -1)
+        self.feature_ids = torch.arange(config.seq_len, device=config.device).unsqueeze(0).expand(self.batch, -1)
 
         self.learnable_pos_embedding = nn.Embedding(config.patch_length, self.embed_dim)
+        self.feature_embedding = nn.Embedding(config.seq_len, self.embed_dim)
 
         self.layer_norm = nn.LayerNorm(self.embed_dim, eps=1e-12)
         self.dropout = nn.Dropout()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         position_embeddings = self.learnable_pos_embedding(self.position_ids)
+        feature_embed = self.feature_embedding(self.feature_ids)
+
         # print('position_embeddings', position_embeddings.shape)
 
         x = self.padding_patch_layer(x)
@@ -30,10 +35,16 @@ class PatchEmbedding(nn.Module):
 
         # Input embedding
         x = self.proj(x)
-        # print('unfold', x)
+        # print('unfold', x.shape)
+
+        feature_embed = feature_embed.unsqueeze(2)  # (batch, num_features, 1, embed_dim)
+        position_embeddings = position_embeddings.unsqueeze(1)      # (batch, 1, num_patches, embed_dim)
+
+        # print('feature_embed', feature_embed.shape)
+        # print('position_embeddings', position_embeddings.shape)
 
         # Positional encoding
-        x = x + position_embeddings
+        x = x + position_embeddings + feature_embed
 
         B, F, P, PE = x.shape
         x = x.view(B, F * P, PE)
