@@ -1,6 +1,8 @@
+from src.transformer.learnable_pooling import LearnedQueryPooling
 from src.transformer.patch_embedding import PatchEmbedding
+from src.transformer.positional_encoding import LearnablePositionalEmbedding
 from src.transformer.scale_component import ScaleLayer
-from src.transformer.transformer_component import TransformerConfig, TransformerLayer
+from src.transformer.transformer_component import TransformerConfig, TransformerLayer, FeedForward
 import torch
 import torch.nn as nn
 
@@ -36,26 +38,36 @@ class TradingTransformer(nn.Module):
         super().__init__()
 
         self.config = config
-        self._patch_embedding = PatchEmbedding(config)
+
+        self.input_embedding = FeedForward(hidden_size=config.seq_len, intermediate_size=config.embed_dim, output_size=config.embed_dim,
+                                        hidden_dropout_prob=config.hidden_dropout_prob)
+        self.positional_embedding = LearnablePositionalEmbedding(max_len=config.window_size, d_model=config.embed_dim, device=config.device)
         self.layers = nn.ModuleList([TransformerLayer(config) for _ in range(config.attention_layer_size)])
-        self.output_scale_layers = ScaleLayer(self.config.patch_length * self.config.embed_dim,
-                                              self.config.output_dim, step=7, p=2.0)
+
+        self.output_scale_layers = ScaleLayer(input_size=self.config.embed_dim, output_size=config.seq_len, step=4, p=2.0)
+        self.learnable_pooling = LearnedQueryPooling(embedding_dim=config.embed_dim, num_queries=5, num_heads=8)
+
 
     def forward(self, x):
         B, S, V = x.shape
+        x.transpose_(1, 2)
 
-        x = self._patch_embedding(x)
+        x = self.input_embedding(x)
 
-        # print('after _patch_embedding', x.shape)
+        x = self.positional_embedding(x)
 
         #
         for layer in self.layers:
             x = layer(x)
-        # print('after attention', x.shape)
 
-        x = x.view(B, S, self.config.patch_length * self.config.embed_dim)
-        # print('after output layer', x.shape)
+        #print('x', x.shape)
+
+        x = self.learnable_pooling(x)
+        # print('learnable_pooling', x.shape)
 
         x = self.output_scale_layers(x)
+        # print('output_scale_layers', x.shape)
+
+        x.transpose_(1, 2)
 
         return x

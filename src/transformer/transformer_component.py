@@ -33,10 +33,10 @@ class TransformerLayer(nn.Module):
         self.layer_norm_1 = nn.LayerNorm(config.embed_dim)
         self.layer_norm_2 = nn.LayerNorm(config.embed_dim)
 
-        self.attentions = FullMultiHeadAttention(feature_size=config.seq_len, patch_size=config.patch_length, embed_dim=config.embed_dim,
+        self.attentions = FullMultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
                                             num_heads=config.attention_head_size, mask=config.masking)
 
-        self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4,
+        self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4, output_size=config.embed_dim,
                                         hidden_dropout_prob=config.hidden_dropout_prob)
 
     def forward(self, x):
@@ -50,10 +50,10 @@ class TransformerLayer(nn.Module):
 
 
 class FeedForward(nn.Module):
-    def __init__(self, hidden_size: int, intermediate_size: int, hidden_dropout_prob: float):
+    def __init__(self, hidden_size: int, intermediate_size: int, output_size: int, hidden_dropout_prob: float):
         super().__init__()
         self.linear_1 = nn.Linear(hidden_size, intermediate_size)
-        self.linear_2 = nn.Linear(intermediate_size, hidden_size)
+        self.linear_2 = nn.Linear(intermediate_size, output_size)
         self.gelu = nn.GELU()
         self.dropout = nn.Dropout(hidden_dropout_prob)
 
@@ -74,7 +74,7 @@ class TransformerBlock(nn.Module):
         self.attention = MultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
                                             num_heads=config.attention_head_size, mask=config.masking)
 
-        self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4,
+        self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4, output_size=config.embed_dim,
                                         hidden_dropout_prob=config.hidden_dropout_prob)
 
     def forward(self, x):

@@ -10,24 +10,26 @@ from src.trading_algorithm.loss_function import time_series_loss
 
 def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     mse_outputs = logits[:, :4, :]  # First 4 sequences
-    abs_outputs = logits[:, 4:, :]  # Last sequence
+    abs_outputs = logits[:, 6:, :]  # Last sequence
 
     mse_targets = target[:, :4, :]  # First 4 sequences of target
     abs_targets = target[:, 4:, :]  # Last sequence of target
 
-    trading_volume_weight = 0.1
-    trading_volume_unit = 1000000
+    trading_volume_unit = 10000000
     trading_price_unit = 1
-    custom_loss_weight = 100.0
+    custom_loss_weight = 10.0
 
     # # Compute Mean Squared Error for the first 4 sequences
     mse_loss = F.mse_loss(mse_outputs / trading_price_unit , mse_targets / trading_price_unit)
 
     # Compute Absolute Difference for the last sequence
-    abs_loss = torch.mean( (torch.abs(abs_outputs - abs_targets) / trading_volume_unit) * trading_volume_weight)
+
+    # print('abs_outputs', abs_outputs.shape)
+    # print('abs_targets', abs_targets.shape)
+
+    abs_loss = F.mse_loss(abs_outputs / trading_volume_unit , abs_targets / trading_volume_unit)
 
     time_tendency_loss = time_series_loss(logits, target) * custom_loss_weight
-
     # print('mse_loss', mse_loss)
     # print('abs_loss', abs_loss)
     # print('time_tendency_loss', time_tendency_loss)

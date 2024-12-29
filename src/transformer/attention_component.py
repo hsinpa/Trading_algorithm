@@ -82,7 +82,7 @@ class IAttentionHead(nn.Module):
 
 
 class FullMultiHeadAttention(nn.Module):
-    def __init__(self, feature_size:int, patch_size: int, embed_dim: int, num_heads: int, mask: bool):
+    def __init__(self, window_size:int, embed_dim: int, num_heads: int, mask: bool):
         super().__init__()
         self.has_mask = mask
         self.num_heads = num_heads
@@ -92,7 +92,7 @@ class FullMultiHeadAttention(nn.Module):
         self.w_k = nn.Linear(embed_dim, embed_dim)
         self.w_v = nn.Linear(embed_dim, embed_dim)
 
-        attention_mask = torch.tril(torch.ones(feature_size * patch_size, feature_size * patch_size)).unsqueeze(0)
+        attention_mask = torch.tril(torch.ones(window_size, window_size)).unsqueeze(0)
         self.register_buffer("mask", attention_mask)
 
         self.output_linear = nn.Linear(embed_dim, embed_dim)

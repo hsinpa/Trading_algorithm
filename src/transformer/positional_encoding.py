@@ -39,34 +39,24 @@ def positional_encoding_sin_cos(seq_len: int, embedding_dim: int):
 
 
 class LearnablePositionalEmbedding(nn.Module):
-    def __init__(self, max_len: int, d_model: int):
+    def __init__(self, max_len: int, d_model: int, device: torch.device):
         super().__init__()
         # Create a parameter of shape (max_len, d_model)
         self.weight = nn.Parameter(torch.randn(max_len, d_model))
-        self.max_len = max_len
-        self.d_model = d_model
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Args:
-            x: A tensor of shape (batch_size, seq_len),
-               typically the indices of your sequence tokens or their embeddings.
-               The length of this dimension (seq_len) is used to slice positional embeddings.
+        self.position_ids = torch.arange(max_len, dtype=torch.int).unsqueeze(0).to(device)
+        self.position_embeddings = nn.Embedding(max_len, d_model)
 
-        Returns:
-            A tensor of shape (batch_size, seq_len, d_model) containing the positional embeddings.
-        """
-        seq_len = x.size(1)
-        # Ensure we don't exceed the max_len
-        if seq_len > self.max_len:
-            raise ValueError(f"Sequence length {seq_len} exceeds maximum length {self.max_len}.")
+        self.layer_norm = nn.LayerNorm(d_model, eps=1e-12)
+        self.dropout = nn.Dropout(p=0.2)
 
-        # Indices for each position: [0, 1, 2, ..., seq_len-1]
-        positions = torch.arange(seq_len, device=x.device, dtype=torch.long)
+    def forward(self, input_token):
+        # Create token and position embeddings
+        position_embeddings = self.position_embeddings(self.position_ids)
 
-        # Retrieve embeddings for these positions
-        pos_emb = self.weight[positions]  # shape: (seq_len, d_model)
+        # Combine token and position embeddings
+        embeddings = input_token + position_embeddings
+        embeddings = self.layer_norm(embeddings)
+        embeddings = self.dropout(embeddings)
 
-        # Broadcast to (batch_size, seq_len, d_model)
-        pos_emb = pos_emb.unsqueeze(0).expand(x.size(0), seq_len, self.d_model)
-        return pos_emb
+        return embeddings
