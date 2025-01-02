@@ -27,7 +27,7 @@ class TransformerConfig:
     device: torch.device
 
 
-class TransformerLayer(nn.Module):
+class TransformerBlock(nn.Module):
     def __init__(self, config: TransformerConfig):
         super().__init__()
         self.layer_norm_1 = nn.LayerNorm(config.embed_dim)
@@ -37,17 +37,27 @@ class TransformerLayer(nn.Module):
                                             num_heads=config.attention_head_size, mask=config.masking)
 
         self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4, output_size=config.embed_dim,
-                                        hidden_dropout_prob=config.hidden_dropout_prob)
+                                        hidden_dropout_prob=0)
+
+        self.drop_shortcut = nn.Dropout(p=config.hidden_dropout_prob)
 
     def forward(self, x):
-        # Apply layer normalization and then copy input into query, key, value
-        hidden_state = self.layer_norm_1(x)
-        # Apply attention with a skip connection
-        x = x + self.attentions(hidden_state)
-        # Apply feed-forward layer with a skip connection
-        x = x + self.feed_forward(self.layer_norm_2(x))
-        return x
+        shortcut = x
 
+        # Attention
+        x = self.layer_norm_1(x)
+        x = self.attentions(x)
+        x = self.drop_shortcut(x)
+        x = x + shortcut
+
+        # Linear
+        shortcut = x
+        x = self.layer_norm_2(x)
+        x = self.feed_forward(x)
+        x = self.drop_shortcut(x)
+        x = x + shortcut
+
+        return x
 
 class FeedForward(nn.Module):
     def __init__(self, hidden_size: int, intermediate_size: int, output_size: int, hidden_dropout_prob: float):
@@ -64,24 +74,3 @@ class FeedForward(nn.Module):
         x = self.dropout(x)
         return x
 
-
-class TransformerBlock(nn.Module):
-    def __init__(self, config: TransformerConfig):
-        super().__init__()
-        self.layer_norm_1 = nn.LayerNorm(config.embed_dim)
-        self.layer_norm_2 = nn.LayerNorm(config.embed_dim)
-
-        self.attention = MultiHeadAttention(window_size=config.window_size, embed_dim=config.embed_dim,
-                                            num_heads=config.attention_head_size, mask=config.masking)
-
-        self.feed_forward = FeedForward(hidden_size=config.embed_dim, intermediate_size=config.embed_dim * 4, output_size=config.embed_dim,
-                                        hidden_dropout_prob=config.hidden_dropout_prob)
-
-    def forward(self, x):
-        # Apply layer normalization and then copy input into query, key, value
-        hidden_state = self.layer_norm_1(x)
-        # Apply attention with a skip connection
-        x = x + self.attention(hidden_state)
-        # Apply feed-forward layer with a skip connection
-        x = x + self.feed_forward(self.layer_norm_2(x))
-        return x

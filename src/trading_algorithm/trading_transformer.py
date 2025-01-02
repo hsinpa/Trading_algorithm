@@ -2,7 +2,7 @@ from src.transformer.learnable_pooling import LearnedQueryPooling
 from src.transformer.patch_embedding import PatchEmbedding
 from src.transformer.positional_encoding import LearnablePositionalEmbedding
 from src.transformer.scale_component import ScaleLayer
-from src.transformer.transformer_component import TransformerConfig, TransformerLayer, FeedForward
+from src.transformer.transformer_component import TransformerConfig, TransformerBlock, FeedForward
 import torch
 import torch.nn as nn
 
@@ -42,7 +42,7 @@ class TradingTransformer(nn.Module):
         self.input_embedding = FeedForward(hidden_size=config.seq_len, intermediate_size=config.embed_dim, output_size=config.embed_dim,
                                         hidden_dropout_prob=config.hidden_dropout_prob)
         self.positional_embedding = LearnablePositionalEmbedding(max_len=config.window_size, d_model=config.embed_dim, device=config.device)
-        self.layers = nn.ModuleList([TransformerLayer(config) for _ in range(config.attention_layer_size)])
+        self.layers = nn.ModuleList([TransformerBlock(config) for _ in range(config.attention_layer_size)])
 
         self.output_scale_layers = ScaleLayer(input_size=self.config.embed_dim, output_size=config.seq_len, step=4, p=2.0)
         self.learnable_pooling = LearnedQueryPooling(embedding_dim=config.embed_dim, num_queries=5, num_heads=8)

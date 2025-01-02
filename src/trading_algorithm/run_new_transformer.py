@@ -15,9 +15,9 @@ directory_path = './assets/playground'
 input_dates_size = 100
 output_dates_size = 5
 window_size = input_dates_size
-embed_dim = 768
-batch = 48
-num_epochs = 20
+embed_dim = 512
+batch = 32
+num_epochs = 5
 patch_size = 10
 patch_stride = math.floor(patch_size / 1.5)
 patch_length = calculate_num_patches(window_size, patch_size, patch_stride, 0)
@@ -49,7 +49,7 @@ def main():
     transformer_model = trading_transformer.to(device)
 
     total_steps = len(train_data_loader) * num_epochs
-    warm_up_steps = int(0.2 * total_steps)
+    warm_up_steps = int(0.3 * total_steps)
 
     print('Train data length', len(train_data_loader))
 

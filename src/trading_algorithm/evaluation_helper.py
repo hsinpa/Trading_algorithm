@@ -15,7 +15,7 @@ def trading_loss(logits: torch.Tensor, target: torch.Tensor):
     mse_targets = target[:, :4, :]  # First 4 sequences of target
     abs_targets = target[:, 4:, :]  # Last sequence of target
 
-    trading_volume_unit = 10000000
+    trading_volume_unit = 100000000
     trading_price_unit = 1
     custom_loss_weight = 10.0
 
